@@ -462,6 +462,11 @@ def interactive_menu(env_file: str = ".env", input_fn=input,
             refresh = True
         if command in ("probe", "balance", "trade", "auto"):
             refresh = True  # balance may have changed; refetch next loop
+        if command in ("doctor", "assets", "balance", "backtest"):
+            try:
+                input_fn("  Enter চাপো menu-তে ফিরতে...")
+            except (EOFError, KeyboardInterrupt):
+                pass
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
