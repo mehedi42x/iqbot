@@ -117,15 +117,17 @@ class AssetTests(unittest.TestCase):
 
 class OrderTests(unittest.TestCase):
     def test_expiry_ladder_alignment(self):
-        # Purchasing closes ~30s before expiry (live rejection
-        # 2026-12-12: "Time for purchasing options is over").
         base = 12 * 3600
-        # :20 -> expiry at next boundary (40s to purchase).
-        self.assertEqual(expiry_for_duration(base + 20, 1), base + 60)
-        # :40 -> next boundary too close, skip one (80s trade).
-        self.assertEqual(expiry_for_duration(base + 40, 1), base + 120)
-        self.assertEqual(expiry_for_duration(base + 57, 1), base + 120)
-        self.assertEqual(expiry_for_duration(base + 40, 5), base + 360)
+        # Turbo: any time, expiry exactly now + duration.
+        self.assertEqual(expiry_for_duration(base + 40, 1, "turbo"),
+                         base + 100)
+        self.assertEqual(expiry_for_duration(base + 57, 1, "turbo"),
+                         base + 117)
+        # Binary: ladder, purchasing stops with 30s remaining.
+        self.assertEqual(expiry_for_duration(base + 20, 1, "binary"),
+                         base + 60)
+        self.assertEqual(expiry_for_duration(base + 40, 1, "binary"),
+                         base + 120)
 
     def test_turbo_and_binary_payloads(self):
         for trade_type, type_id in (("turbo", 3), ("binary", 1)):
@@ -141,7 +143,7 @@ class OrderTests(unittest.TestCase):
             self.assertEqual(body["active_id"], 1)
             self.assertEqual(body["price"], 1.0)
             self.assertEqual(body["user_balance_id"], 99)
-            self.assertEqual(body["expired"] % 60, 0)
+            self.assertEqual(body["expired"], 3600 + 70 if trade_type == "turbo" else 3600 + 60)
 
     def test_open_option_requires_ids(self):
         request = TradeRequest(

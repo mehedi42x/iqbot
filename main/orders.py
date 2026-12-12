@@ -34,32 +34,27 @@ def validate_direction(direction: str) -> str:
     return value
 
 
-def next_expiry(now_ts: float, duration_minutes: int, buffer_seconds: int = 5) -> int:
-    """Align expiry to the minute ladder.
-
-    Expiry = next whole-minute boundary (at least ``buffer_seconds`` away)
-    plus ``duration_minutes``.  Example: now=12:00:40, duration=1 ->
-    boundary 12:01:00, expiry 12:02:00.  If now is within the buffer of a
-    boundary, skip to the following boundary so the order is not placed
-    against an expiry that is about to lock.
-    """
-    return expiry_for_duration(now_ts, duration_minutes, buffer_seconds)
+def next_expiry(now_ts: float, duration_minutes: int,
+                trade_type: str = "turbo") -> int:
+    return expiry_for_duration(now_ts, duration_minutes, trade_type)
 
 
 def expiry_for_duration(now_ts: float, duration_minutes: int,
-                        buffer_seconds: int = 30) -> int:
-    """Server expiry ladder (researched + live-confirmed 2026-12-12).
+                        trade_type: str = "turbo") -> int:
+    """Expiry rules per Mehedi (live trader, 2026-12-12):
 
-    Purchasing closes about 30s before expiry: at second :40 a
-    1-minute turbo expiring at the next boundary is rejected with
-    "Time for purchasing options is over".  Rule for 1-5 min:
-    second <= 30 -> floor minute + duration minutes;
-    second > 30  -> floor minute + (duration+1) minutes.
-    Longer binary durations use the 15-minute ladder.
+    - Turbo: a 1-minute trade can be taken at ANY time; expiry is
+      exactly now + duration (no minute ladder).
+    - Binary: expiry sits on the minute/15-minute ladder, and
+      purchasing for an expiry stops when 30s remain, so after
+      second :30 the next ladder expiry is used (trade then lasts
+      e.g. 1m30s for a nominal 1-minute binary).
     """
     if duration_minutes <= 0:
         raise OrderError("duration_minutes must be positive")
     now = int(now_ts)
+    if (trade_type or "").lower() in ("turbo", "blitz"):
+        return now + duration_minutes * 60
     if duration_minutes <= 5:
         floor_minute = now - (now % 60)
         if now % 60 > 30:
@@ -102,7 +97,9 @@ def build_open_option_payload(
         raise OrderError("open-option payload only for turbo/binary")
     if request.active_id is None:
         raise OrderError("active_id is required (discover it from the live catalog)")
-    expired = expiry_for_duration(now_ts or time.time(), request.duration_minutes)
+    expired = expiry_for_duration(now_ts or time.time(),
+                                  request.duration_minutes,
+                                  request.trade_type)
     # Researched wire shape: price (not amount), no user_balance_id —
     # the account is implied by the authenticated socket/profile.
     body: dict[str, Any] = {
