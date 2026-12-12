@@ -44,8 +44,9 @@ class EmaMinMaxStrategy:
     def signal(self, candles: Sequence[Candle]) -> Optional[Signal]:
         if len(candles) < 3:
             return None
-        green_line = _ema([c.low for c in candles])    # minimum EMA
-        red_line = _ema([c.high for c in candles])     # maximum EMA
+        hist = candles[:-1] if len(candles) >= 2 else candles
+        green_line = _ema([c.low for c in hist])    # minimum EMA
+        red_line = _ema([c.high for c in hist])     # maximum EMA
         # Signal candle = previous (last closed) candle; the trade
         # is taken on the next candle.  Buy needs that previous
         # candle GREEN, sell needs it RED.
