@@ -360,3 +360,16 @@ def progress_bar(done: int, total: int, width: Optional[int] = None,
     bar = "█" * filled + "░" * (bar_w - filled)
     return paint(f"[{bar}] {done}/{total} {frac * 100:.0f}%",
                  GREEN, color=color)
+
+
+def live_trade_line(asset: str, direction: str, entry: float | None,
+                    current: float | None, seconds_left: float) -> str:
+    """Live tracking line: is the open trade winning right now?"""
+    if entry is None or current is None:
+        return waiting_line(f"{asset} tracking... {seconds_left:.0f}s left")
+    diff = current - entry
+    winning = diff > 0 if direction == "call" else diff < 0
+    arrow = "▲" if diff > 0 else "▼" if diff < 0 else "="
+    state = "WINNING" if winning else "LOSING" if diff != 0 else "FLAT"
+    return (f"  ◉ LIVE {asset} {direction.upper()} entry={entry:.5f} "
+            f"now={current:.5f} {arrow} {state} · {seconds_left:.0f}s left")

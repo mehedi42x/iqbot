@@ -643,6 +643,32 @@ class Trader:
         self.refresh_balance()
         return f"placed {trade_id}"
 
+    def live_tracking_line(self) -> str:
+        """Live state of the open trade: winning/losing right now.
+
+        Works for every mode (binary/digital/blitz/margin): entry
+        price vs current price, direction, seconds to expiry.  The
+        strategy can use the same data to decide early close.
+        """
+        tracker = getattr(self.broker, "tracker", None)
+        trades = list(tracker.open_trades.values()) if tracker else []
+        if not trades:
+            return design.waiting_line("trade open — waiting for result...")
+        trade = trades[0]
+        req = trade.request
+        expiry = trade.placed_at + req.duration_minutes * 60
+        left = max(0.0, expiry - time.time())
+        current = None
+        try:
+            candles = self.broker.get_candles(self.asset, 60, 1)
+            if candles:
+                current = candles[-1].close
+        except Exception:
+            pass
+        return design.live_trade_line(
+            req.asset_symbol, req.direction, req.asset_price,
+            current, left)
+
     def run(self, max_iterations: Optional[int] = None) -> str:
         """Auto loop with cooldown; stops on risk limits / kill switch."""
         self.config.assert_trading_allowed()
@@ -655,8 +681,7 @@ class Trader:
             if status != "waiting-result":
                 iteration += 1
             if status == "waiting-result":
-                self.log(design.waiting_line(
-                    "trade open — waiting for result..."))
+                self.log(self.live_tracking_line())
             elif status == "no signal":
                 self.log(design.waiting_line(
                     "no signal — waiting for next candle..."))

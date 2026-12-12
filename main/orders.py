@@ -304,8 +304,13 @@ class OrderTracker:
                 profit = trade.request.amount * payout / 100.0
             if profit is None and status in ("lose", "lost", "loss"):
                 profit = -trade.request.amount
-            if profit is None:
-                # Still open (position-changed heartbeat): put it back.
+            final = status in ("win", "won", "lose", "lost", "loss",
+                               "closed", "draw", "equal") or bool(
+                body.get("close_time") or body.get("closed_at"))
+            if profit is None or (profit == 0 and not final):
+                # Open-position snapshot (pnl_realized=0 while running):
+                # NOT a result.  Keep tracking until the server sends
+                # the final record for this trade ID.
                 self.open_trades[trade_id] = trade
                 return None
             trade.profit = profit
