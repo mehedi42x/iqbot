@@ -45,7 +45,7 @@ class ProtocolTests(unittest.TestCase):
             "candle-generated", {"active_id": 1}, request_id="1"
         )
         self.assertEqual(sub["name"], "subscribeMessage")
-        self.assertEqual(sub["msg"]["routingFilters"], {"active_id": 1})
+        self.assertEqual(sub["msg"]["params"]["routingFilters"], {"active_id": 1})
         unsub = protocol.unsubscribe_frame("candle-generated", request_id="2")
         self.assertEqual(unsub["name"], "unsubscribeMessage")
 
@@ -137,6 +137,7 @@ class OrderTests(unittest.TestCase):
             self.assertEqual(body["option_type_id"], type_id)
             self.assertEqual(body["direction"], "call")
             self.assertEqual(body["active_id"], 1)
+            self.assertEqual(body["price"], 1.0)
             self.assertEqual(body["user_balance_id"], 99)
             self.assertEqual(body["expired"] % 60, 0)
 

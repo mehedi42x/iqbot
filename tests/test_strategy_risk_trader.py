@@ -342,7 +342,8 @@ class ClientTests(unittest.TestCase):
         self.assertEqual(client.ssid, "fake-ssid-value")
         # First frame is the ssid auth frame; headers carry the cookie.
         self.assertEqual(fake_ws.sent[0]["name"], "ssid")
-        self.assertTrue(any("Cookie: ssid=" in h for h in seen["headers"]))
+        self.assertFalse(any("Cookie" in h for h in seen["headers"]))
+        self.assertTrue(any(h.startswith("Origin:") for h in seen["headers"]))
 
         event = client.request("get-balances", "1.0", {})
         self.assertEqual(event.body(), {"ok": True})

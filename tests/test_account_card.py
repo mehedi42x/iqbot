@@ -264,6 +264,26 @@ class RealBalanceFetchTests(unittest.TestCase):
         self.assertNotIn("\\", design.banner(width=80, color=False))
         self.assertNotIn("Email", design.account_card(width=64, color=False))
 
+    def test_fetch_balances_uses_pushed_profile_event(self):
+        from main.config import Config
+        from main.trader import ClientBroker
+
+        class FakeClient:
+            on_event = None
+            pushed_balances = [
+                {"id": 555, "type": 4, "amount": 9990.58, "currency": "USD"},
+                {"id": 777, "type": 1, "amount": 0.0, "currency": "USD"}]
+            seen_event_names = ["timeSync", "profile"]
+            def wait_for_events(self, names, timeout=2.0):
+                return True
+
+        cfg = Config.from_env({"IQ_EMAIL": "a@b.c", "IQ_PASSWORD": "x"},
+                              env_file=None)
+        broker = ClientBroker(FakeClient(), cfg)
+        rows = broker.fetch_balances(timeout=1)
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(broker.user_balance_id, 555)
+
 
 if __name__ == "__main__":
     unittest.main()

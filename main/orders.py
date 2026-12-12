@@ -69,7 +69,8 @@ class TradeRequest:
     amount: float
     duration_minutes: int = 1
     user_balance_id: Optional[int] = None
-    instrument_id: Optional[str] = None  # digital only, from price stream
+    instrument_id: Optional[str] = None  # digital only, from strike list
+    instrument_index: Optional[int] = None  # digital only, from strike list
     payout_percent: Optional[float] = None
 
     def __post_init__(self) -> None:
@@ -89,17 +90,20 @@ def build_open_option_payload(
         raise OrderError("open-option payload only for turbo/binary")
     if request.active_id is None:
         raise OrderError("active_id is required (discover it from the live catalog)")
-    if request.user_balance_id is None:
-        raise OrderError("user_balance_id is required (from account/balance data)")
     expired = expiry_for_duration(now_ts or time.time(), request.duration_minutes)
+    # Researched wire shape: price (not amount), no user_balance_id —
+    # the account is implied by the authenticated socket/profile.
     body: dict[str, Any] = {
-        "user_balance_id": int(request.user_balance_id),
+        "price": float(request.amount),
+        "value": float(request.amount),
+        "refund_value": 0,
         "active_id": int(request.active_id),
         "option_type_id": OPTION_TYPE_IDS[request.trade_type],
         "direction": request.direction,
         "expired": int(expired),
-        "amount": float(request.amount),
     }
+    if request.user_balance_id is not None:
+        body["user_balance_id"] = int(request.user_balance_id)
     if request.payout_percent is not None:
         body["profit_percent"] = int(request.payout_percent)
     name, version = protocol.SERVICE_OPEN_OPTION
@@ -118,11 +122,15 @@ def build_digital_payload(request: TradeRequest) -> tuple[str, str, dict[str, An
         )
     if request.user_balance_id is None:
         raise OrderError("user_balance_id is required (from account/balance data)")
-    body = {
+    body: dict[str, Any] = {
         "user_balance_id": int(request.user_balance_id),
         "instrument_id": str(request.instrument_id),
         "amount": str(request.amount),
     }
+    if request.instrument_index is not None:
+        body["instrument_index"] = int(request.instrument_index)
+    if request.active_id is not None:
+        body["asset_id"] = int(request.active_id)
     name, version = protocol.SERVICE_PLACE_DIGITAL
     return name, version, body
 

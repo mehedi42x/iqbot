@@ -59,6 +59,8 @@ class IQClient:
         self._http_post = http_post or _default_http_post
         self._http_get = http_get or _default_http_get
         self.seen_event_names: list[str] = []
+        self.profile_msg: dict[str, Any] = {}
+        self.pushed_balances: list[dict[str, Any]] = []
         self._ws_factory = ws_factory or _default_ws_factory
         self._sleep = sleep_fn
         self.on_event = on_event
@@ -163,9 +165,11 @@ class IQClient:
     def connect(self, start_receiver: bool = True) -> None:
         if not self.ssid:
             self.login()
+        # Public clients send no cookie on the socket; auth is the
+        # in-band ssid frame. Origin/Referer/UA only.
         headers = [
-            f"Cookie: ssid={self.ssid}",
             f"Origin: {self.config.origin}",
+            f"Referer: {self.config.origin}/",
             f"User-Agent: {self.config.user_agent}",
         ]
         self.ws = self._ws_factory(
@@ -232,6 +236,27 @@ class IQClient:
 
     def _dispatch(self, event: protocol.Event) -> None:
         self.seen_event_names.append(event.name)
+        # Server pushes the full profile (with real balances[]) right
+        # after the ssid auth frame; balance-changed pushes updates.
+        if event.name == "profile" and isinstance(event.msg, dict):
+            self.profile_msg = event.msg
+            balances = event.msg.get("balances")
+            if isinstance(balances, list):
+                self.pushed_balances = [b for b in balances
+                                        if isinstance(b, dict)]
+        elif event.name == "balance-changed" and isinstance(event.msg, dict):
+            current = event.msg.get("current_balance")
+            if isinstance(current, dict):
+                self.pushed_balances = [
+                    b for b in self.pushed_balances
+                    if b.get("id") != current.get("id")] + [current]
+        elif event.name == "heartbeat":
+            try:
+                self.send_frame(protocol.heartbeat_frame(
+                    event.msg, int(self.server_now() * 1000),
+                    request_id=event.request_id))
+            except Exception:
+                pass
         if event.is_time_sync:
             server_time = protocol.extract_server_time(event)
             if server_time:

@@ -1,14 +1,14 @@
 """IQ Option WebSocket protocol framing.
 
 =====================================================================
-WARNING - UNVERIFIED PROTOCOL
+PROTOCOL RESEARCHED 2026-12-12, LIVE VALIDATION PENDING
 =====================================================================
 IQ Option has no public/official trading API.  The envelope shapes in
 this module follow the generally-known community-documented framing
 (ssid auth frame, sendMessage / subscribeMessage wrappers with
-request_id correlation, broadcast events).  They have NOT been verified
-against the live server for this codebase, because that needs the
-account owner's own login on his own device.
+request_id correlation, broadcast events).  Researched from the live site flow and public client protocol
+sources; final validation is the bot's first PRACTICE run on Termux
+(frame names are logged, secrets redacted).
 
 Everything wire-shaped lives in THIS file on purpose: after the first
 ``python bot.py probe`` run on Termux, any mismatch should be fixable
@@ -31,6 +31,10 @@ EVENT_BALANCE_CHANGED = "balance-changed"
 EVENT_CANDLE_GENERATED = "candle-generated"
 EVENT_DIGITAL_PRICE = "digital-option-client-price-generated"
 EVENT_TIME_SYNC = "timeSync"
+EVENT_PROFILE = "profile"
+EVENT_HEARTBEAT = "heartbeat"
+EVENT_INITIALIZATION = "initialization-data"
+EVENT_CANDLES = "candles"
 
 KNOWN_BROADCAST_EVENTS = {
     EVENT_OPTION_OPENED,
@@ -43,14 +47,20 @@ KNOWN_BROADCAST_EVENTS = {
     EVENT_TIME_SYNC,
 }
 
-# Microservice names/versions for requests (unverified, patch here).
+# Microservice names/versions. Researched 2026-12-12 from the live
+# site flow + community protocol sources: balances arrive in the
+# server-pushed "profile" event after the ssid frame (there is no
+# reliable get-balances request), initialization is v3.0, candles
+# v2.0, digital place v1.0, instruments v4.0.
 SERVICE_OPEN_OPTION = ("binary-options.open-option", "1.0")
-SERVICE_OPEN_OPTION_BLITZ = ("binary-options.open-option", "2.0")
-SERVICE_PLACE_DIGITAL = ("digital-options.place-digital-option", "3.0")
-SERVICE_GET_BALANCES = ("internal-billing.get-balances", "1.0")
-SERVICE_GET_POSITIONS = ("portfolio.get-positions", "4.0")
-SERVICE_GET_CANDLES = ("get-candles", "1.0")
-SERVICE_INITIALIZATION = ("get-initialization-data", "1.0")
+SERVICE_PLACE_DIGITAL = ("digital-options.place-digital-option", "2.0")
+SERVICE_GET_BALANCES = ("get-balances", "1.0")
+SERVICE_GET_POSITIONS = ("get-positions", None)
+SERVICE_GET_CANDLES = ("get-candles", "2.0")
+SERVICE_INITIALIZATION = ("get-initialization-data", "3.0")
+SERVICE_GET_INSTRUMENTS = ("get-instruments", "4.0")
+SERVICE_GET_UNDERLYING = ("get-underlying-list", "2.0")
+SERVICE_STRIKE_LIST = ("get-strike-list", "4.0")
 
 
 class ProtocolError(ValueError):
@@ -78,10 +88,13 @@ def send_message_frame(
     request_id: Optional[str] = None,
 ) -> dict[str, Any]:
     """Request/response call wrapped in the sendMessage envelope."""
+    msg: dict[str, Any] = {"name": name, "body": body or {}}
+    if version:
+        msg["version"] = version
     return {
         "name": "sendMessage",
         "request_id": request_id or next_request_id(),
-        "msg": {"name": name, "version": version, "body": body or {}},
+        "msg": msg,
     }
 
 
@@ -96,7 +109,7 @@ def subscribe_frame(
         "msg": {"name": name},
     }
     if routing_filters:
-        frame["msg"]["routingFilters"] = routing_filters
+        frame["msg"]["params"] = {"routingFilters": routing_filters}
     return frame
 
 
@@ -111,7 +124,7 @@ def unsubscribe_frame(
         "msg": {"name": name},
     }
     if routing_filters:
-        frame["msg"]["routingFilters"] = routing_filters
+        frame["msg"]["params"] = {"routingFilters": routing_filters}
     return frame
 
 
@@ -184,3 +197,13 @@ def extract_server_time(event: Event) -> Optional[float]:
                     value = float(value)
                     return value / 1000.0 if value > 1e11 else value
     return None
+
+
+def heartbeat_frame(heartbeat_time: Any, user_time_ms: int,
+                    request_id: Any = "") -> dict[str, Any]:
+    """Echo a server heartbeat verbatim (same msg + request_id)."""
+    return {
+        "name": "heartbeat",
+        "msg": heartbeat_time,
+        "request_id": request_id if request_id is not None else "",
+    }

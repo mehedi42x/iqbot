@@ -184,42 +184,30 @@ class ClientBroker:
 
     def fetch_catalog(self) -> AssetCatalog:
         name, version = protocol.SERVICE_INITIALIZATION
-        event = self.client.request(name, version, {})
+        event = self.client.request(
+            name, version, {}, timeout=15.0,
+            expect_names=("initialization-data", "result"))
         self.catalog = AssetCatalog(parse_catalog(event.body() or event.msg))
         return self.catalog
 
-    def fetch_balances(self, timeout: float = 8.0) -> list[dict[str, Any]]:
-        """Real balances: WS get-balances first, HTTP profile fallback.
+    def fetch_balances(self, timeout: float = 10.0) -> list[dict[str, Any]]:
+        """Real balances, in researched order:
 
-        Live 2026-12-12: WS internal-billing.get-balances timed out on
-        Termux while login worked, so the profile endpoint (which
-        carries balances[]) is the fallback.  Bounded timeouts keep
-        startup snappy.
+        1. Server-pushed "profile" event after ssid auth (balances[]).
+        2. HTTP profile endpoint with the SSID cookie.
+        3. WS internal-billing.get-balances (timed out live; last resort).
         """
         errors: list[str] = []
         balances: list[dict[str, Any]] = []
-        # Give the socket a moment to finish auth broadcasts.
         try:
-            self.client.wait_for_events(
-                ("profile", "authenticated", "balances",
-                 "balance-changed", "timeSync"), timeout=2.0)
+            self.client.wait_for_events(("profile",), timeout=timeout)
         except Exception:
             pass
-        name, version = protocol.SERVICE_GET_BALANCES
-        try:
-            event = self.client.request(
-                name, version, {}, timeout=timeout,
-                expect_names=("balances", "result", name,
-                              "internal-billing.balances"))
-            balances = extract_balances(event.body() or event.msg)
-            if not balances:
-                errors.append("ws get-balances: empty reply")
-        except Exception as exc:  # noqa: BLE001 - fall back to profile
-            errors.append(redact_text(str(exc))[:160])
+        balances = list(getattr(self.client, "pushed_balances", []) or [])
         if not balances or select_balance(
                 balances, self.config.account_mode) is None:
             try:
-                profile = self.client.get_profile(timeout=timeout)
+                profile = self.client.get_profile(timeout=8.0)
                 profile_balances = extract_balances(profile)
                 if profile_balances:
                     balances = profile_balances
@@ -228,8 +216,21 @@ class ClientBroker:
             except Exception as exc:  # noqa: BLE001
                 errors.append(redact_text(str(exc))[:200])
         if not balances:
+            name, version = protocol.SERVICE_GET_BALANCES
+            try:
+                event = self.client.request(
+                    name, version, {}, timeout=6.0,
+                    expect_names=("balances", "result", name))
+                balances = extract_balances(event.body() or event.msg)
+                if not balances:
+                    errors.append("ws get-balances: empty reply")
+            except Exception as exc:  # noqa: BLE001
+                errors.append(redact_text(str(exc))[:160])
+        if not balances:
+            seen = ",".join(getattr(self.client, "seen_event_names", [])[:20])
             raise ClientError(
-                "could not fetch real balances (" + "; ".join(errors) + ")")
+                "could not fetch real balances (" + "; ".join(errors)
+                + f"; events seen: {seen or 'none'})")
         self.balances_info = parse_balances(balances)
         selected = select_balance(balances, self.config.account_mode)
         if selected is not None and selected.user_balance_id is not None:
@@ -244,7 +245,8 @@ class ClientBroker:
             "count": count,
             "to": int(self.client.server_now()),
         }
-        event = self.client.request(name, version, body)
+        event = self.client.request(
+            name, version, body, expect_names=("candles", "result"))
         payload = event.body()
         rows = payload.get("candles") or payload.get("result") or []
         candles = [Candle.from_payload(r) for r in rows if isinstance(r, dict)]
