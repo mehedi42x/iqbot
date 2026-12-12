@@ -164,6 +164,24 @@ def extract_balances(payload: Any) -> list[dict[str, Any]]:
     return []
 
 
+def _find_record_by_id(node: Any, trade_id: str) -> Optional[dict]:
+    """Walk a nested reply for a dict whose id == trade_id."""
+    if isinstance(node, dict):
+        for key in ("id", "option_id", "position_id", "trade_id"):
+            if str(node.get(key)) == str(trade_id):
+                return node
+        for value in node.values():
+            found = _find_record_by_id(value, trade_id)
+            if found is not None:
+                return found
+    elif isinstance(node, list):
+        for item in node:
+            found = _find_record_by_id(item, trade_id)
+            if found is not None:
+                return found
+    return None
+
+
 class ClientBroker:
     """IQClient-backed broker.  All wire shapes UNVERIFIED (protocol.py)."""
 
@@ -348,12 +366,47 @@ class ClientBroker:
         self.ensure_result_subscriptions()
         return trade_id
 
+    def fetch_result_by_trade_id(self, trade_id: str) -> bool:
+        """Search the server for this exact trade ID's result.
+
+        Tries get-positions and portfolio.get-orders, walks the
+        reply for a record with our trade id, and feeds it to the
+        tracker.  Returns True when the trade is finished.
+        """
+        bodies = [
+            ("get-positions", None,
+             {"user_balance_id": self.user_balance_id}),
+            ("portfolio.get-orders", "2.0",
+             {"user_balance_id": self.user_balance_id, "kind": "closed"}),
+            ("portfolio.get-orders", "2.0",
+             {"user_balance_id": self.user_balance_id, "kind": "deferred"}),
+        ]
+        for name, version, body in bodies:
+            try:
+                event = self.client.request(
+                    name, version, body, timeout=8.0,
+                    expect_names=("positions", "orders", "result", name))
+            except Exception:
+                continue
+            record = _find_record_by_id(event.msg, trade_id)
+            if record is None:
+                continue
+            finished = self.tracker.handle_event(protocol.Event(
+                name="position-changed", msg=record))
+            if finished is not None:
+                return True
+        return False
+
     def poll_results(self) -> list[orders.OpenTrade]:
         if self.tracker.open_count:
             selected = select_balance(self.balances_info,
                                       self.config.account_mode)
             balance_now = selected.amount if selected else None
             # Only fetch fresh balance when a trade may be stale.
+            for trade in list(self.tracker.open_trades.values()):
+                if time.time() > trade.placed_at \
+                        + trade.request.duration_minutes * 60:
+                    self.fetch_result_by_trade_id(trade.trade_id)
             stale = any(
                 time.time() > t.placed_at
                 + t.request.duration_minutes * 60 + 90
