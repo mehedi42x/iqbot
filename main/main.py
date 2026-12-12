@@ -288,7 +288,7 @@ def cmd_backtest(args: argparse.Namespace) -> int:
 
         def show(label):
             def _progress(done, total):
-                print("\r\033[K  " + label + " " + design.progress_bar(done, total),
+                print("\r\033[K  " + label + " " + design.progress_bar(done, total, width=42),
                       end="", flush=True)
             return _progress
 
