@@ -302,7 +302,7 @@ def cmd_backtest(args: argparse.Namespace) -> int:
         print()
         result = run_backtest(candles, strategy,
                               payout_percent=asset.payout_percent or 86.0,
-                              amount=config.amount,
+                              amount=config.amount, config=config,
                               progress=show("Testing    "))
         print("\r\033[K", end="")
         color = design.GREEN if result["profit"] >= 0 else design.RED
