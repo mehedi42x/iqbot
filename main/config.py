@@ -75,7 +75,7 @@ class Config:
     allow_real: bool = False
     real_confirm: str = ""
     asset: str = "EURUSD"
-    trade_type: str = "blitz"
+    trade_type: str = "binary"
     strategy: str = "ema_rsi"
     amount: float = 1.0
     duration_minutes: int = 1
@@ -120,8 +120,8 @@ class Config:
             real_confirm=(get("IQ_REAL_CONFIRM") or "").strip(),
             asset=(get("IQ_ASSET") or "EURUSD").strip().upper(),
             trade_type={"turbo": "blitz"}.get(
-                (get("IQ_TRADE_TYPE") or "blitz").strip().lower(),
-                (get("IQ_TRADE_TYPE") or "blitz").strip().lower()),
+                (get("IQ_TRADE_TYPE") or "binary").strip().lower(),
+                (get("IQ_TRADE_TYPE") or "binary").strip().lower()),
             strategy=(get("IQ_STRATEGY") or "ema_rsi").strip().lower()
             .replace("-", "_").replace(" ", "_"),
             amount=_as_float(get("IQ_AMOUNT"), 1.0),

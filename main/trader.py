@@ -23,7 +23,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable, Optional, Protocol, Sequence
 
-from . import orders, protocol
+from . import design, orders, protocol
 from .assets import Asset, AssetCatalog, parse_catalog
 from .client import ClientError, IQClient
 from .config import Config
@@ -393,8 +393,9 @@ class Trader:
             return None
         selected = select_balance(balances, self.config.account_mode)
         if selected is not None and selected.amount is not None:
-            self.log(f"balance: ${selected.amount:,.2f} "
-                     f"{selected.currency} ({self.config.account_mode})")
+            self.log(design.balance_line(
+                selected.amount, selected.currency,
+                self.config.account_mode))
             return selected.amount
         return None
 
@@ -417,9 +418,17 @@ class Trader:
                     trade_id=trade.trade_id,
                 )
             )
-            self.log(f"result {trade.trade_id}: {trade.status} profit={trade.profit}")
         if finished:
-            self.refresh_balance()
+            balance = self.refresh_balance()
+            for trade in finished:
+                self.log(design.trade_result_card(
+                    asset=trade.request.asset_symbol,
+                    direction=trade.request.direction,
+                    amount=trade.request.amount,
+                    result=trade.status,
+                    profit=trade.profit or 0.0,
+                    payout_percent=trade.request.payout_percent,
+                    balance=balance))
         return finished
 
     def step(self) -> str:
@@ -494,7 +503,10 @@ class Trader:
                 trade_id=trade_id,
             )
         )
-        self.log(f"placed {trade_id}: {request.direction} {request.asset_symbol}")
+        self.log(design.trade_placed_card(
+            asset=request.asset_symbol, direction=request.direction,
+            amount=request.amount, trade_type=request.trade_type,
+            trade_id=trade_id, payout_percent=request.payout_percent))
         self.refresh_balance()
         return f"placed {trade_id}"
 
@@ -505,7 +517,13 @@ class Trader:
         while max_iterations is None or iteration < max_iterations:
             iteration += 1
             status = self.step()
-            self.log(status)
+            if status == "no signal":
+                self.log(design.waiting_line(
+                    "no signal — waiting for next candle..."))
+            elif status.startswith("blocked:"):
+                self.log(design.warning(status))
+            elif not status.startswith("placed "):
+                self.log(status)
             self.collect_results()
             if status.startswith("stopped:"):
                 return status

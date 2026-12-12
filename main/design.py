@@ -164,7 +164,7 @@ def account_card(*, connected: Optional[bool] = None,
                  strategy_display: str = "",
                  strategy_id: str = "",
                  asset: str = "EURUSD",
-                 trade_type: str = "blitz",
+                 trade_type: str = "binary",
                  amount: float = 1.0,
                  duration_minutes: int = 1,
                  max_stake: float = 5.0,
@@ -266,22 +266,56 @@ def info(msg: str, color: Optional[bool] = None) -> str:
     return paint("ℹ " + msg, CYAN, color=color)
 
 
-def trade_result_card(*, asset: str, direction: str, amount: float,
-                      result: str, profit: float,
+def trade_placed_card(*, asset: str, direction: str, amount: float,
+                      trade_type: str, trade_id: str,
                       payout_percent: Optional[float] = None,
                       width: Optional[int] = None,
                       color: Optional[bool] = None) -> str:
     w = term_width(width)
-    res = result.upper()
-    accent = GREEN if res == "WIN" else RED if res == "LOSS" else YELLOW
-    sign = "+" if profit >= 0 else "-"
+    arrow = "▲ HIGHER" if direction == "call" else "▼ LOWER"
     rows = [
-        f"{asset}  {direction.upper()}  ${amount:.2f}",
-        f"Result : {res}   P/L: {sign}${abs(profit):.2f}",
+        f"{asset}   {arrow}   ${amount:.2f}   {trade_type}",
+        f"Trade ID : {trade_id}",
     ]
     if payout_percent:
-        rows.append(f"Payout : {payout_percent:.0f}%")
+        rows.append(f"Payout   : {payout_percent:.0f}%"
+                    f"   win +${amount * payout_percent / 100:.2f}")
+    return _box("● TRADE PLACED", rows, w, color, accent=CYAN)
+
+
+def trade_result_card(*, asset: str, direction: str, amount: float,
+                      result: str, profit: float,
+                      payout_percent: Optional[float] = None,
+                      balance: Optional[float] = None,
+                      width: Optional[int] = None,
+                      color: Optional[bool] = None) -> str:
+    w = term_width(width)
+    res = result.upper()
+    accent = GREEN if res in ("WIN", "WON") else RED if res in (
+        "LOSS", "LOST") else YELLOW
+    icon = "✔" if res in ("WIN", "WON") else "✘" if res in (
+        "LOSS", "LOST") else "="
+    sign = "+" if profit >= 0 else "-"
+    rows = [
+        f"{asset}   {direction.upper()}   ${amount:.2f}",
+        f"Result   : {icon} {res}      P/L: {sign}${abs(profit):.2f}",
+    ]
+    if payout_percent:
+        rows.append(f"Payout   : {payout_percent:.0f}%")
+    if balance is not None:
+        rows.append(f"Balance  : ${balance:,.2f}")
     return _box("TRADE RESULT", rows, w, color, accent=accent)
+
+
+def balance_line(amount: float, currency: str = "USD",
+                 mode: str = "PRACTICE",
+                 color: Optional[bool] = None) -> str:
+    return paint(f"  💰 Balance: ${amount:,.2f} {currency} ({mode})",
+                 BOLD, GREEN if mode == "PRACTICE" else RED, color=color)
+
+
+def waiting_line(msg: str, color: Optional[bool] = None) -> str:
+    return paint(f"  ◌ {msg}", DIM, color=color)
 
 
 def table(headers: Sequence[str], rows: Iterable[Sequence[object]],

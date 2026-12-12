@@ -270,13 +270,22 @@ class OrderTracker:
             trade.profit = 0.0
         else:
             profit = None
-            for key in ("profit", "pnl", "win_amount", "amount_win"):
+            for key in ("profit", "pnl"):
                 if isinstance(body.get(key), (int, float)):
                     profit = float(body[key])
                     break
+            if profit is None:
+                for key in ("win_amount", "amount_win"):
+                    if isinstance(body.get(key), (int, float)):
+                        # total returned incl. stake -> profit part
+                        profit = float(body[key]) - trade.request.amount
+                        break
             status = str(body.get("status") or body.get("result") or "").lower()
             if profit is None and status in ("win", "won"):
-                profit = trade.request.amount  # placeholder until verified
+                payout = trade.request.payout_percent or 0
+                profit = trade.request.amount * payout / 100.0
+            if profit is None and status in ("lose", "lost", "loss"):
+                profit = -trade.request.amount
             if profit is None:
                 # Still open (position-changed heartbeat): put it back.
                 self.open_trades[trade_id] = trade
