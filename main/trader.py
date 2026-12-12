@@ -508,7 +508,7 @@ class Trader:
             return max(self._candle_count_override, needed)
         return needed
 
-    def refresh_balance(self) -> Optional[float]:
+    def refresh_balance(self, log: bool = True) -> Optional[float]:
         """Fetch the REAL balance again and log it (after every trade)."""
         fetch = getattr(self.broker, "fetch_balances", None)
         if fetch is None:
@@ -520,9 +520,10 @@ class Trader:
             return None
         selected = select_balance(balances, self.config.account_mode)
         if selected is not None and selected.amount is not None:
-            self.log(design.balance_line(
-                selected.amount, selected.currency,
-                self.config.account_mode))
+            if log:
+                self.log(design.balance_line(
+                    selected.amount, selected.currency,
+                    self.config.account_mode))
             return selected.amount
         return None
 
@@ -546,15 +547,15 @@ class Trader:
                 )
             )
         if finished:
-            balance = self.refresh_balance()
+            balance = self.refresh_balance(log=False)
             for trade in finished:
-                self.log(design.trade_result_card(
+                from datetime import datetime as _dt
+                self.log(design.trade_box(
                     asset=trade.request.asset_symbol,
                     direction=trade.request.direction,
-                    amount=trade.request.amount,
-                    result=trade.status,
-                    profit=trade.profit or 0.0,
-                    payout_percent=trade.request.payout_percent,
+                    trade_id=trade.trade_id,
+                    time_text=_dt.fromtimestamp(trade.placed_at).strftime("%H:%M:%S"),
+                    result=trade.status, profit=trade.profit or 0.0,
                     balance=balance))
         return finished
 
@@ -643,11 +644,12 @@ class Trader:
                 trade_id=trade_id,
             )
         )
-        self.log(design.trade_placed_card(
+        from datetime import datetime as _dt
+        self.log(design.trade_box(
             asset=request.asset_symbol, direction=request.direction,
-            amount=request.amount, trade_type=request.trade_type,
-            trade_id=trade_id, payout_percent=request.payout_percent))
-        self.refresh_balance()
+            trade_id=trade_id,
+            time_text=_dt.now().strftime("%H:%M:%S")))
+        self.refresh_balance(log=False)
         return f"placed {trade_id}"
 
     def live_tracking_line(self) -> str:

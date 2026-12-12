@@ -373,3 +373,28 @@ def live_trade_line(asset: str, direction: str, entry: float | None,
     state = "WINNING" if winning else "LOSING" if diff != 0 else "FLAT"
     return (f"  ◉ LIVE {asset} {direction.upper()} entry={entry:.5f} "
             f"now={current:.5f} {arrow} {state} · {seconds_left:.0f}s left")
+
+
+def trade_box(asset: str, direction: str, trade_id: str,
+              time_text: str, result: str | None = None,
+              profit: float | None = None,
+              balance: float | None = None) -> str:
+    """One minimal box per trade: pair, id, time, call/put, result."""
+    arrow = "▲ CALL" if direction == "call" else "▼ PUT"
+    if result is None:
+        state = "◌ loading..."
+    elif result == "won":
+        state = f"✔ WIN  +${profit or 0:.2f}"
+    elif result == "lost":
+        state = f"✘ LOSS  -${abs(profit or 0):.2f}"
+    else:
+        state = f"= {result.upper()}  ${profit or 0:+.2f}"
+    lines = [f"{asset}   {arrow}", f"ID {trade_id}   {time_text}",
+             state]
+    if balance is not None:
+        lines.append(f"Balance ${balance:,.2f}")
+    width = max(len(x) for x in lines) + 2
+    top = "╭" + "─" * width + "╮"
+    bottom = "╰" + "─" * width + "╯"
+    body = "\n".join("│ " + x.ljust(width - 1) + "│" for x in lines)
+    return f"{top}\n{body}\n{bottom}"

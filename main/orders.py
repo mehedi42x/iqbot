@@ -310,8 +310,10 @@ class OrderTracker:
             if profit is None and status in ("win", "won"):
                 payout = trade.request.payout_percent or 0
                 profit = trade.request.amount * payout / 100.0
-            if profit is None and status in ("lose", "lost", "loss"):
+            if profit is None and status in ("lose", "lost", "loss", "loose"):
                 profit = -trade.request.amount
+            if profit is None and status in ("draw", "equal"):
+                profit = 0.0
             final = status in ("win", "won", "lose", "lost", "loss",
                                "loose", "closed", "draw", "equal") or bool(
                 body.get("close_time") or body.get("closed_at")) or (
@@ -327,7 +329,8 @@ class OrderTracker:
                 }
                 self.open_trades[trade_id] = trade
                 return None
-            if status in ("win", "loose", "lose", "equal") and \
+            if status in ("win", "won", "loose", "lose", "lost", "loss",
+                          "equal", "draw", "closed") and \
                     isinstance(body.get("profit_amount"), (int, float)):
                 # Live format: profit_amount = total returned
                 # (1.86 win / 0 loose on $1), so P/L = that - stake.
