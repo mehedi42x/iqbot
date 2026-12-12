@@ -129,9 +129,8 @@ def parse_catalog(payload: Any) -> list[Asset]:
     def visit(node: Any, option_type: str = "") -> None:
         if isinstance(node, dict):
             section = option_type
-            for key, mode in (("binary", "binary"), ("blitz", "blitz"),
+            for key, mode in (("turbo", "binary"), ("binary", "binary"), ("blitz", "blitz"),
                               ("digital", "digital"),
-                              ("turbo", "binary"),  # turbo section = Binary minute expiries
                               ("binary-option", "binary"),
                               ("turbo-option", "binary"),
                               ("digital-option", "digital")):

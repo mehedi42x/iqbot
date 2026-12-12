@@ -19,7 +19,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 84.0
       },
       "is_open": true
@@ -32,7 +32,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 87.0,
         "blitz": 85.0
       },
       "is_open": false
@@ -45,8 +45,8 @@
         "blitz"
       ],
       "payouts": {
-        "blitz": 85.0,
-        "binary": 83.0
+        "binary": 83.0,
+        "blitz": 85.0
       },
       "is_open": true
     },
@@ -69,7 +69,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 84.0
       },
       "is_open": true
@@ -82,7 +82,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 87.0,
+        "binary": 85.0,
         "blitz": 86.0
       },
       "is_open": false
@@ -95,7 +95,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 85.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -121,7 +121,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 84.0
       },
       "is_open": true
@@ -134,7 +134,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 84.0,
         "blitz": 84.0
       },
       "is_open": true
@@ -147,7 +147,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 92.0,
+        "binary": 85.0,
         "blitz": 85.0
       },
       "is_open": false
@@ -160,7 +160,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -186,7 +186,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -199,7 +199,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 84.0
       },
       "is_open": true
@@ -212,7 +212,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 88.0,
+        "binary": 86.0,
         "blitz": 84.0
       },
       "is_open": false
@@ -225,7 +225,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -238,7 +238,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 87.0,
+        "binary": 83.0,
         "blitz": 84.0
       },
       "is_open": false
@@ -251,7 +251,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 85.0,
+        "binary": 86.0,
         "blitz": 90.0
       },
       "is_open": true
@@ -263,7 +263,7 @@
         "binary"
       ],
       "payouts": {
-        "binary": 87.0
+        "binary": 83.0
       },
       "is_open": false
     },
@@ -275,7 +275,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -288,7 +288,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 87.0,
+        "binary": 85.0,
         "blitz": 84.0
       },
       "is_open": false
@@ -301,7 +301,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -314,7 +314,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 87.0,
+        "binary": 83.0,
         "blitz": 84.0
       },
       "is_open": false
@@ -327,7 +327,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -340,7 +340,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 87.0,
+        "binary": 83.0,
         "blitz": 83.0
       },
       "is_open": false
@@ -353,7 +353,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -377,7 +377,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 88.0,
+        "binary": 86.0,
         "blitz": 85.0
       },
       "is_open": false
@@ -401,7 +401,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -414,7 +414,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 84.0
       },
       "is_open": true
@@ -439,7 +439,7 @@
         "binary"
       ],
       "payouts": {
-        "binary": 86.0
+        "binary": 83.0
       },
       "is_open": true
     },
@@ -451,7 +451,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 82.0,
+        "binary": 80.0,
         "blitz": 86.0
       },
       "is_open": true
@@ -464,8 +464,8 @@
         "blitz"
       ],
       "payouts": {
-        "blitz": 85.0,
-        "binary": 82.0
+        "binary": 82.0,
+        "blitz": 85.0
       },
       "is_open": true
     },
@@ -477,7 +477,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 88.0,
+        "binary": 86.0,
         "blitz": 85.0
       },
       "is_open": false
@@ -503,7 +503,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -529,7 +529,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -542,8 +542,8 @@
         "blitz"
       ],
       "payouts": {
-        "blitz": 85.0,
-        "binary": 83.0
+        "binary": 83.0,
+        "blitz": 85.0
       },
       "is_open": true
     },
@@ -555,8 +555,8 @@
         "blitz"
       ],
       "payouts": {
-        "blitz": 84.0,
-        "binary": 83.0
+        "binary": 83.0,
+        "blitz": 84.0
       },
       "is_open": true
     },
@@ -568,8 +568,8 @@
         "blitz"
       ],
       "payouts": {
-        "blitz": 85.0,
-        "binary": 83.0
+        "binary": 83.0,
+        "blitz": 85.0
       },
       "is_open": true
     },
@@ -594,7 +594,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -606,7 +606,7 @@
         "binary"
       ],
       "payouts": {
-        "binary": 86.0
+        "binary": 83.0
       },
       "is_open": true
     },
@@ -640,7 +640,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 84.0
       },
       "is_open": true
@@ -653,7 +653,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -666,7 +666,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -679,7 +679,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 87.0,
+        "binary": 85.0,
         "blitz": 83.0
       },
       "is_open": false
@@ -692,7 +692,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 84.0
       },
       "is_open": true
@@ -705,7 +705,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -731,7 +731,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 88.0,
+        "binary": 86.0,
         "blitz": 85.0
       },
       "is_open": false
@@ -744,7 +744,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -757,7 +757,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 87.0,
+        "binary": 86.0,
         "blitz": 86.0
       },
       "is_open": false
@@ -781,7 +781,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -794,7 +794,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 88.0,
+        "binary": 86.0,
         "blitz": 86.0
       },
       "is_open": false
@@ -807,7 +807,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 84.0
       },
       "is_open": true
@@ -820,7 +820,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -857,8 +857,8 @@
         "blitz"
       ],
       "payouts": {
-        "blitz": 84.0,
-        "binary": 83.0
+        "binary": 83.0,
+        "blitz": 84.0
       },
       "is_open": true
     },
@@ -870,7 +870,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 87.0,
+        "binary": 75.0,
         "blitz": 83.0
       },
       "is_open": false
@@ -883,7 +883,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -909,7 +909,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -922,7 +922,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 87.0,
+        "binary": 82.0,
         "blitz": 82.0
       },
       "is_open": false
@@ -935,7 +935,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -948,7 +948,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 87.0,
+        "binary": 84.0,
         "blitz": 84.0
       },
       "is_open": false
@@ -961,7 +961,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 83.0,
+        "binary": 85.0,
         "blitz": 82.0
       },
       "is_open": true
@@ -974,7 +974,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 87.0,
+        "binary": 82.0,
         "blitz": 84.0
       },
       "is_open": false
@@ -1000,7 +1000,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 87.0,
+        "binary": 83.0,
         "blitz": 83.0
       },
       "is_open": false
@@ -1013,7 +1013,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -1026,7 +1026,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 87.0,
         "blitz": 85.0
       },
       "is_open": false
@@ -1039,7 +1039,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 85.0,
+        "binary": 86.0,
         "blitz": 86.0
       },
       "is_open": false
@@ -1052,7 +1052,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -1065,7 +1065,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 90.0,
+        "binary": 84.0,
         "blitz": 85.0
       },
       "is_open": false
@@ -1078,7 +1078,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 85.0,
+        "binary": 84.0,
         "blitz": 90.0
       },
       "is_open": true
@@ -1091,7 +1091,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 88.0,
+        "binary": 86.0,
         "blitz": 85.0
       },
       "is_open": false
@@ -1104,7 +1104,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 87.0,
+        "binary": 85.0,
         "blitz": 86.0
       },
       "is_open": false
@@ -1117,7 +1117,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 84.0
       },
       "is_open": true
@@ -1130,7 +1130,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -1143,7 +1143,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -1156,7 +1156,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -1182,7 +1182,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 87.0,
+        "binary": 86.0,
         "blitz": 84.0
       },
       "is_open": false
@@ -1195,7 +1195,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 84.0
       },
       "is_open": true
@@ -1208,7 +1208,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 87.0,
+        "binary": 85.0,
         "blitz": 87.0
       },
       "is_open": false
@@ -1221,7 +1221,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 84.0
       },
       "is_open": true
@@ -1234,7 +1234,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 87.0,
+        "binary": 86.0,
         "blitz": 86.0
       },
       "is_open": false
@@ -1247,7 +1247,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 84.0
       },
       "is_open": true
@@ -1273,7 +1273,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 87.0,
+        "binary": 86.0,
         "blitz": 86.0
       },
       "is_open": false
@@ -1286,7 +1286,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 84.0
       },
       "is_open": true
@@ -1299,7 +1299,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 87.0,
+        "binary": 85.0,
         "blitz": 87.0
       },
       "is_open": false
@@ -1312,7 +1312,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 87.0,
+        "binary": 85.0,
         "blitz": 86.0
       },
       "is_open": false
@@ -1325,7 +1325,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 84.0
       },
       "is_open": true
@@ -1351,8 +1351,8 @@
         "blitz"
       ],
       "payouts": {
-        "blitz": 85.0,
-        "binary": 83.0
+        "binary": 83.0,
+        "blitz": 85.0
       },
       "is_open": true
     },
@@ -1377,7 +1377,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 87.0,
+        "binary": 85.0,
         "blitz": 86.0
       },
       "is_open": false
@@ -1390,7 +1390,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 85.0,
+        "binary": 83.0,
         "blitz": 84.0
       },
       "is_open": true
@@ -1403,7 +1403,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 87.0,
+        "binary": 86.0,
         "blitz": 86.0
       },
       "is_open": false
@@ -1416,7 +1416,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 84.0,
         "blitz": 84.0
       },
       "is_open": true
@@ -1442,7 +1442,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 87.0,
+        "binary": 86.0,
         "blitz": 86.0
       },
       "is_open": false
@@ -1455,7 +1455,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 84.0
       },
       "is_open": true
@@ -1468,7 +1468,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 87.0,
+        "binary": 86.0,
         "blitz": 86.0
       },
       "is_open": false
@@ -1481,7 +1481,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 85.0,
+        "binary": 84.0,
         "blitz": 84.0
       },
       "is_open": true
@@ -1494,7 +1494,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 84.0,
         "blitz": 84.0
       },
       "is_open": true
@@ -1507,7 +1507,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 84.0
       },
       "is_open": true
@@ -1520,7 +1520,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 87.0,
+        "binary": 86.0,
         "blitz": 86.0
       },
       "is_open": false
@@ -1533,7 +1533,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 87.0,
+        "binary": 86.0,
         "blitz": 86.0
       },
       "is_open": false
@@ -1546,7 +1546,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -1559,7 +1559,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 87.0,
+        "binary": 83.0,
         "blitz": 84.0
       },
       "is_open": false
@@ -1572,7 +1572,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -1585,7 +1585,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 87.0,
+        "binary": 83.0,
         "blitz": 84.0
       },
       "is_open": false
@@ -1598,7 +1598,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -1610,7 +1610,7 @@
         "binary"
       ],
       "payouts": {
-        "binary": 87.0
+        "binary": 86.0
       },
       "is_open": false
     },
@@ -1622,7 +1622,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 83.0
       },
       "is_open": true
@@ -1635,7 +1635,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 87.0,
+        "binary": 83.0,
         "blitz": 84.0
       },
       "is_open": false
@@ -1648,7 +1648,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 85.0,
         "blitz": 84.0
       },
       "is_open": true
@@ -1661,7 +1661,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 87.0,
+        "binary": 83.0,
         "blitz": 84.0
       },
       "is_open": false
@@ -1674,7 +1674,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -1687,7 +1687,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 90.0,
+        "binary": 84.0,
         "blitz": 85.0
       },
       "is_open": false
@@ -1726,7 +1726,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -1752,7 +1752,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 87.0,
+        "binary": 85.0,
         "blitz": 84.0
       },
       "is_open": false
@@ -1765,7 +1765,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 85.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -1778,7 +1778,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 85.0,
         "blitz": 84.0
       },
       "is_open": true
@@ -1791,7 +1791,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -1815,7 +1815,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 84.0
       },
       "is_open": true
@@ -1828,7 +1828,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -1841,7 +1841,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 84.0
       },
       "is_open": true
@@ -1867,7 +1867,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -1880,7 +1880,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -1893,7 +1893,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -1906,7 +1906,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 87.0,
+        "binary": 85.0,
         "blitz": 83.0
       },
       "is_open": false
@@ -1919,7 +1919,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 84.0
       },
       "is_open": true
@@ -1932,7 +1932,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 84.0,
         "blitz": 84.0
       },
       "is_open": true
@@ -1945,7 +1945,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -1971,7 +1971,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 87.0,
         "blitz": 85.0
       },
       "is_open": false
@@ -1995,7 +1995,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 84.0
       },
       "is_open": true
@@ -2008,7 +2008,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -2021,7 +2021,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -2034,7 +2034,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 88.0,
+        "binary": 86.0,
         "blitz": 85.0
       },
       "is_open": false
@@ -2047,7 +2047,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -2060,7 +2060,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -2073,7 +2073,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -2086,7 +2086,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -2099,7 +2099,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -2112,7 +2112,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 87.0,
         "blitz": 85.0
       },
       "is_open": false
@@ -2125,7 +2125,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -2138,7 +2138,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -2151,7 +2151,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 87.0,
+        "binary": 86.0,
         "blitz": 86.0
       },
       "is_open": false
@@ -2164,7 +2164,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 84.0
       },
       "is_open": true
@@ -2177,7 +2177,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -2190,7 +2190,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 84.0,
         "blitz": 84.0
       },
       "is_open": true
@@ -2214,7 +2214,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 84.0
       },
       "is_open": true
@@ -2227,7 +2227,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 87.0,
+        "binary": 85.0,
         "blitz": 86.0
       },
       "is_open": false
@@ -2240,7 +2240,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 84.0
       },
       "is_open": true
@@ -2253,7 +2253,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 84.0,
         "blitz": 84.0
       },
       "is_open": true
@@ -2266,7 +2266,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 87.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -2279,7 +2279,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -2292,7 +2292,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 84.0,
         "blitz": 84.0
       },
       "is_open": true
@@ -2316,7 +2316,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 84.0
       },
       "is_open": true
@@ -2328,7 +2328,7 @@
         "binary"
       ],
       "payouts": {
-        "binary": 86.0
+        "binary": 83.0
       },
       "is_open": true
     },
@@ -2340,7 +2340,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -2353,7 +2353,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 84.0,
         "blitz": 84.0
       },
       "is_open": true
@@ -2379,7 +2379,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 87.0,
+        "binary": 83.0,
         "blitz": 84.0
       },
       "is_open": false
@@ -2392,7 +2392,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -2404,7 +2404,7 @@
         "binary"
       ],
       "payouts": {
-        "binary": 86.0
+        "binary": 83.0
       },
       "is_open": true
     },
@@ -2429,7 +2429,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -2442,7 +2442,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 87.0,
+        "binary": 75.0,
         "blitz": 84.0
       },
       "is_open": false
@@ -2455,7 +2455,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 85.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -2468,7 +2468,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -2481,7 +2481,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 87.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -2494,7 +2494,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -2507,7 +2507,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -2520,7 +2520,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -2533,7 +2533,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -2546,7 +2546,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -2559,7 +2559,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -2572,7 +2572,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -2585,7 +2585,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -2598,7 +2598,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -2611,7 +2611,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -2624,7 +2624,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -2637,7 +2637,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -2661,7 +2661,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -2674,7 +2674,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 85.0,
         "blitz": 84.0
       },
       "is_open": true
@@ -2687,7 +2687,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 87.0,
+        "binary": 86.0,
         "blitz": 86.0
       },
       "is_open": false
@@ -2711,7 +2711,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -2724,7 +2724,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 84.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -2750,8 +2750,8 @@
         "blitz"
       ],
       "payouts": {
-        "blitz": 85.0,
-        "binary": 83.0
+        "binary": 83.0,
+        "blitz": 85.0
       },
       "is_open": true
     },
@@ -2763,7 +2763,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 87.0,
+        "binary": 80.0,
         "blitz": 85.0
       },
       "is_open": false
@@ -2776,7 +2776,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -2789,7 +2789,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 88.0,
+        "binary": 86.0,
         "blitz": 85.0
       },
       "is_open": false
@@ -2815,7 +2815,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 87.0,
+        "binary": 86.0,
         "blitz": 86.0
       },
       "is_open": false
@@ -2828,7 +2828,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -2841,7 +2841,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 84.0
       },
       "is_open": true
@@ -2854,7 +2854,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -2867,7 +2867,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -2880,7 +2880,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 87.0,
+        "binary": 85.0,
         "blitz": 86.0
       },
       "is_open": false
@@ -2893,7 +2893,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -2906,7 +2906,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 84.0,
         "blitz": 84.0
       },
       "is_open": true
@@ -2919,7 +2919,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -2945,8 +2945,8 @@
         "blitz"
       ],
       "payouts": {
-        "blitz": 84.0,
-        "binary": 85.0
+        "binary": 85.0,
+        "blitz": 84.0
       },
       "is_open": true
     },
@@ -2958,7 +2958,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -2982,7 +2982,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 87.0,
+        "binary": 86.0,
         "blitz": 85.0
       },
       "is_open": false
@@ -2995,7 +2995,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -3008,8 +3008,8 @@
         "blitz"
       ],
       "payouts": {
-        "blitz": 85.0,
-        "binary": 83.0
+        "binary": 83.0,
+        "blitz": 85.0
       },
       "is_open": true
     },
@@ -3021,7 +3021,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 87.0,
         "blitz": 85.0
       },
       "is_open": false
@@ -3034,7 +3034,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -3047,7 +3047,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 84.0
       },
       "is_open": true
@@ -3060,7 +3060,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 84.0
       },
       "is_open": true
@@ -3073,7 +3073,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 85.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -3112,7 +3112,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 87.0,
+        "binary": 75.0,
         "blitz": 84.0
       },
       "is_open": false
@@ -3125,7 +3125,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -3138,7 +3138,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 80.0,
+        "binary": 87.0,
         "blitz": 84.0
       },
       "is_open": false
@@ -3151,7 +3151,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 85.0,
         "blitz": 84.0
       },
       "is_open": true
@@ -3164,7 +3164,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 84.0
       },
       "is_open": true
@@ -3177,7 +3177,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 84.0
       },
       "is_open": true
@@ -3190,7 +3190,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -3203,7 +3203,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 84.0
       },
       "is_open": true
@@ -3216,7 +3216,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -3228,7 +3228,7 @@
         "binary"
       ],
       "payouts": {
-        "binary": 86.0
+        "binary": 83.0
       },
       "is_open": true
     },
@@ -3240,7 +3240,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 87.0,
+        "binary": 84.0,
         "blitz": 84.0
       },
       "is_open": false
@@ -3266,7 +3266,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -3279,7 +3279,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 84.0
       },
       "is_open": true
@@ -3292,7 +3292,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -3305,7 +3305,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -3318,7 +3318,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 85.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -3331,7 +3331,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -3344,7 +3344,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -3357,7 +3357,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -3370,7 +3370,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 85.0,
         "blitz": 84.0
       },
       "is_open": true
@@ -3396,7 +3396,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -3409,7 +3409,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 83.0
       },
       "is_open": true
@@ -3422,7 +3422,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 85.0,
+        "binary": 83.0,
         "blitz": 84.0
       },
       "is_open": true
@@ -3448,7 +3448,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 87.0,
+        "binary": 86.0,
         "blitz": 86.0
       },
       "is_open": false
@@ -3461,7 +3461,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -3474,7 +3474,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -3487,7 +3487,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -3500,7 +3500,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -3513,7 +3513,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 87.0,
+        "binary": 84.0,
         "blitz": 85.0
       },
       "is_open": false
@@ -3526,7 +3526,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 87.0,
+        "binary": 83.0,
         "blitz": 87.0
       },
       "is_open": true
@@ -3539,7 +3539,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 87.0,
+        "binary": 86.0,
         "blitz": 86.0
       },
       "is_open": false
@@ -3565,7 +3565,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 88.0,
+        "binary": 87.0,
         "blitz": 85.0
       },
       "is_open": false
@@ -3578,7 +3578,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 84.0,
         "blitz": 84.0
       },
       "is_open": true
@@ -3637,7 +3637,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -3650,7 +3650,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -3663,7 +3663,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 85.0
       },
       "is_open": true
@@ -3676,7 +3676,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 84.0,
+        "binary": 85.0,
         "blitz": 85.0
       },
       "is_open": false
@@ -3689,7 +3689,7 @@
         "blitz"
       ],
       "payouts": {
-        "binary": 86.0,
+        "binary": 83.0,
         "blitz": 84.0
       },
       "is_open": true
