@@ -91,9 +91,12 @@ def _box(title: str, rows: Sequence[str], width: int,
     top = "╭─ " + _fit(title, inner - 2) + " " + "─" * max(
         0, width - len(title) - 6) + "╮"
     lines = [paint(_fit(top, width), accent, color=color)]
+    import re as _re
     for row in rows:
-        plain = _fit(row, inner)
-        lines.append(paint("│ ", accent, color=color) + plain
+        plain = _fit(_re.sub(r"\033\[[0-9;]*m", "", row), inner)
+        shown = row if len(plain) >= len(
+            _re.sub(r"\033\[[0-9;]*m", "", row)) else plain
+        lines.append(paint("│ ", accent, color=color) + shown
                      + " " * (inner - len(plain))
                      + paint(" │", accent, color=color))
     lines.append(paint("╰" + "─" * (width - 2) + "╯", accent, color=color))
@@ -194,15 +197,21 @@ def account_card(*, connected: Optional[bool] = None,
     else:
         connection = "○ Not connected"
     strategy_label = strategy_display or strategy_id or "(none)"
+    def _row(label: str, value: str, code: str) -> str:
+        return (paint(f"{label:<12}: ", DIM, color=color)
+                + paint(value, BOLD, code, color=color))
+
     rows = [
-        f"Account    : {mode}",
-        f"Balance    : {_money(balance, currency)}",
-        f"Asset      : {asset} ({trade_type})",
-        f"Trade amount: ${amount:.2f}",
-        f"Strategy   : {strategy_label}",
-        f"Expiry     : {duration_minutes} min",
-        f"Smart trade: {'ON' if smart_mode else 'OFF'}",
-        f"Martingale : {'ON' if martingale else 'OFF'}",
+        _row("Account", mode, GREEN if mode == "PRACTICE" else RED),
+        _row("Balance", _money(balance, currency), GREEN),
+        _row("Asset", f"{asset} ({trade_type})", CYAN),
+        _row("Trade amount", f"${amount:.2f}", YELLOW),
+        _row("Strategy", strategy_label, MAGENTA),
+        _row("Expiry", f"{duration_minutes} min", BLUE),
+        _row("Smart trade", "ON" if smart_mode else "OFF",
+             GREEN if smart_mode else DIM),
+        _row("Martingale", "ON" if martingale else "OFF",
+             GREEN if martingale else DIM),
     ]
     if connection_error:
         rows.append(f"  ↳ {connection_error}")
@@ -438,6 +447,9 @@ class connecting:
         return self
     def __exit__(self, *exc):
         self._stop = True
+        thread = getattr(self, "_thread", None)
+        if thread is not None:
+            thread.join(timeout=1)  # no spinner frame after the clear
         if colors_enabled():
             print("\r" + " " * 24 + "\r", end="", flush=True)
         return False

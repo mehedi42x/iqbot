@@ -75,7 +75,7 @@ class TestEntry(unittest.TestCase):
         self.assertIn("doctor", buf.getvalue())
 
     def test_menu_exit_choice(self):
-        inputs = iter(["7"])
+        inputs = iter(["3"])
         buf = io.StringIO()
         with redirect_stdout(buf):
             code = interactive_menu(

@@ -129,6 +129,29 @@ class RiskTests(unittest.TestCase):
             self.check()
         self.assertIn("kill switch", self.risk.should_stop(now_ts=self.now))
 
+    def test_profit_target_stops_only_in_smart_mode(self):
+        cfg = Config.from_env(
+            {"IQ_SMART_MODE": "true", "IQ_DAILY_PROFIT_TARGET": "5",
+             "IQ_KILL_SWITCH_FILE": str(Path(self.tmp.name) / "STOP")},
+            env_file=None)
+        risk = RiskManager(cfg)
+        risk.record_result(5.0, now_ts=self.now)
+        self.assertIn("profit target", risk.should_stop(now_ts=self.now))
+        with self.assertRaises(RiskBlocked):
+            risk.check(amount=1.0, asset_symbol="EURUSD", direction="call",
+                       trade_type="blitz", open_trades=0, now_ts=self.now)
+        cfg.smart_mode = False
+        self.assertIsNone(RiskManager(cfg).should_stop(now_ts=self.now))
+
+    def test_amount_over_max_stake_ok_when_smart_off(self):
+        cfg = Config.from_env(
+            {"IQ_AMOUNT": "10", "IQ_MAX_STAKE": "5"}, env_file=None)
+        self.assertEqual(cfg.amount, 10.0)
+        with self.assertRaises(Exception):
+            Config.from_env(
+                {"IQ_SMART_MODE": "true", "IQ_AMOUNT": "10",
+                 "IQ_MAX_STAKE": "5"}, env_file=None)
+
 
 class FakeBroker:
     def __init__(self, candles):

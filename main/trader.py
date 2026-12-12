@@ -546,6 +546,11 @@ class Trader:
                         self.current_amount = round(
                             self.current_amount
                             * self.config.martingale_multiplier, 2)
+                        if self.config.smart_mode:
+                            # Smart max stake caps the multiplied stake
+                            # instead of blocking every later signal.
+                            self.current_amount = min(
+                                self.current_amount, self.config.max_stake)
                 elif profit > 0:
                     self.martingale_step = 0
                     self.current_amount = self.config.amount
@@ -657,7 +662,7 @@ class Trader:
             )
         )
         from datetime import datetime as _dt
-        print(design.trade_line(
+        print("\r\033[K" + design.trade_line(
             _dt.now().strftime("%H:%M:%S"), request.asset_symbol,
             request.direction), end="", flush=True)
         self.refresh_balance(log=False)
@@ -717,14 +722,21 @@ class Trader:
             if status != "waiting-result":
                 iteration += 1
             if status == "waiting-result":
-                self.log(self.live_tracking_line())
+                # Update the SAME line the loading trade line is on;
+                # a new line here would leave "loading..." behind and
+                # the result would overwrite the live line instead.
+                print("\r\033[K" + self.live_tracking_line(),
+                      end="", flush=True)
             elif status == "no signal":
-                self.log(design.waiting_line(
-                    "no signal — waiting for next candle..."))
+                print("\r\033[K" + design.waiting_line(
+                    "no signal — waiting for next candle..."),
+                    end="", flush=True)
             elif status.startswith("blocked:"):
-                self.log(design.warning(status))
+                print("\r\033[K" + design.warning(status), flush=True)
+            elif status.startswith("stopped:"):
+                print("\r\033[K" + status, flush=True)
             elif not status.startswith("placed "):
-                self.log(status)
+                print("\r\033[K" + status, flush=True)
             self.collect_results()
             if status.startswith("stopped:"):
                 return status
@@ -733,5 +745,10 @@ class Trader:
                 continue
             if max_iterations is not None and iteration >= max_iterations:
                 break
-            self.sleep_fn(self.config.cooldown_seconds)
+            if status.startswith("placed "):
+                # Poll for the result promptly; sleeping the full
+                # cooldown here delays the result line past expiry.
+                self.sleep_fn(5)
+            else:
+                self.sleep_fn(self.config.cooldown_seconds)
         return "finished"

@@ -173,9 +173,20 @@ class Config:
             raise ConfigError("IQ_AMOUNT must be positive")
         if self.max_stake <= 0:
             raise ConfigError("IQ_MAX_STAKE must be positive")
-        if self.amount > self.max_stake:
+        if self.smart_mode and self.amount > self.max_stake:
             raise ConfigError(
                 f"IQ_AMOUNT ({self.amount}) exceeds IQ_MAX_STAKE ({self.max_stake})"
+            )
+        if self.daily_profit_target < 0:
+            raise ConfigError("IQ_DAILY_PROFIT_TARGET must not be negative")
+        if self.martingale and self.martingale_multiplier < 1:
+            raise ConfigError(
+                "IQ_MARTINGALE_MULTIPLIER must be at least 1 (e.g. 2, 3, 4)"
+            )
+        if self.martingale_max_steps < 0:
+            raise ConfigError(
+                "IQ_MARTINGALE_MAX_STEPS must not be negative "
+                "(empty/0 = unlimited)"
             )
         if self.duration_minutes <= 0:
             raise ConfigError("IQ_DURATION_MINUTES must be positive")

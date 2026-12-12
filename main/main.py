@@ -309,14 +309,21 @@ _COMMANDS = {
 }
 
 _MENU = [
+    ("▶ Start Trade", "auto"),
+    ("⚙ Settings", "settings"),
+    ("✕ Exit", None),
+]
+_SETTINGS_MENU = [
     ("Doctor / config check", "doctor"),
-    ("Probe capture (redacted frames)", "probe"),
+    ("Probe capture", "probe"),
     ("Assets list", "assets"),
     ("Balance", "balance"),
-    ("Manual trade (1 live order)", "trade"),
-    ("Auto trade (live orders, guards apply)", "auto"),
-    ("Exit", None),
+    ("← Back", None),
 ]
+
+
+def _clear() -> None:
+    print("\033[2J\033[H", end="", flush=True)
 
 
 def _menu_args(command: str, env_file: str) -> argparse.Namespace:
@@ -347,7 +354,8 @@ def interactive_menu(env_file: str = ".env", input_fn=input,
     snapshot: Optional[AccountSnapshot] = None
     refresh = True  # fetch once at startup, then only after actions
     while True:
-        design.animate_banner()
+        _clear()
+        print(design.paint("  ◆ IQBOT", design.BOLD, design.CYAN))
         config: Optional[Config] = None
         try:
             config = Config.from_env(env_file=env_file)
@@ -374,13 +382,22 @@ def interactive_menu(env_file: str = ".env", input_fn=input,
             print(design.error("invalid choice, type a menu number"))
             continue
         command = _MENU[int(choice) - 1][1]
+        _clear()
         if command is None:
-            print(design.info("bye — PRACTICE first, always."))
             return 0
+        if command == "settings":
+            print(design.menu([label for label, _ in _SETTINGS_MENU]))
+            try:
+                sub = input_fn("  iqbot> ").strip()
+            except (EOFError, KeyboardInterrupt):
+                continue
+            if not sub.isdigit() or not (1 <= int(sub) <= len(_SETTINGS_MENU)):
+                continue
+            command = _SETTINGS_MENU[int(sub) - 1][1]
+            _clear()
+            if command is None:
+                continue
         args = _menu_args(command, env_file)
-        if command == "trade":
-            direction = input_fn("  direction call/put [call]: ").strip().lower()
-            args.direction = direction if direction in ("call", "put") else "call"
         try:
             _COMMANDS[command](args)
         except (ConfigError, ClientError, orders.OrderError,

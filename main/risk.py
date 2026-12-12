@@ -75,6 +75,16 @@ class RiskManager:
                 f"daily loss limit hit (pnl {self.realized_pnl_today:.2f}, "
                 f"limit -{self.config.daily_loss_limit:.2f})"
             )
+        if (
+            self.config.smart_mode
+            and self.config.daily_profit_target > 0
+            and self.realized_pnl_today >= self.config.daily_profit_target
+        ):
+            raise RiskBlocked(
+                f"daily profit target hit (pnl "
+                f"{self.realized_pnl_today:.2f}, target "
+                f"{self.config.daily_profit_target:.2f})"
+            )
         key = (asset_symbol.upper(), direction.lower(), trade_type.lower(), amount)
         if (
             key == self._last_order_key
@@ -122,4 +132,10 @@ class RiskManager:
             and self.realized_pnl_today <= -abs(self.config.daily_loss_limit)
         ):
             return "daily loss limit hit"
+        if (
+            self.config.smart_mode
+            and self.config.daily_profit_target > 0
+            and self.realized_pnl_today >= self.config.daily_profit_target
+        ):
+            return "daily profit target hit"
         return None

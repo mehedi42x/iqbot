@@ -153,7 +153,7 @@ class MenuStartupTests(unittest.TestCase):
                     other_mode="REAL", other_balance=0.0,
                     user_balance_id=12345)
 
-            inputs = iter(["7"])
+            inputs = iter(["3"])
             buf = io.StringIO()
             with redirect_stdout(buf):
                 code = interactive_menu(
@@ -181,7 +181,7 @@ class MenuStartupTests(unittest.TestCase):
             def loader(config):
                 raise RuntimeError("login failed (HTTP 401) ssid=leak")
 
-            inputs = iter(["7"])
+            inputs = iter(["3"])
             buf = io.StringIO()
             with redirect_stdout(buf):
                 code = interactive_menu(
@@ -199,7 +199,7 @@ class MenuStartupTests(unittest.TestCase):
     def test_menu_no_credentials_no_network(self):
         with tempfile.TemporaryDirectory() as tmp:
             env_file = self._env_file(tmp, text="")
-            inputs = iter(["7"])
+            inputs = iter(["3"])
             buf = io.StringIO()
             with redirect_stdout(buf):
                 code = interactive_menu(

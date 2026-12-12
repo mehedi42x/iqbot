@@ -32,9 +32,11 @@ class ConfigTests(unittest.TestCase):
         cfg.assert_trading_allowed()  # REAL by account type only
 
     def test_amount_above_max_stake_rejected(self):
+        # Max stake is a Smart Mode limit: rejected only when smart on.
         with self.assertRaises(ConfigError):
             Config.from_env(
-                {"IQ_AMOUNT": "10", "IQ_MAX_STAKE": "5"}, env_file=None
+                {"IQ_SMART_MODE": "true", "IQ_AMOUNT": "10",
+                 "IQ_MAX_STAKE": "5"}, env_file=None
             )
 
     def test_invalid_mode_and_trade_type_rejected(self):
