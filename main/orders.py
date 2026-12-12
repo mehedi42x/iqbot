@@ -280,6 +280,8 @@ class OrderTracker:
             if body.get(key) is not None:
                 trade_id = str(body[key])
                 break
+        if trade_id is not None and trade_id not in self.open_trades:
+            trade_id = trade_id.lstrip("B")  # B14535313589 -> numeric
         if trade_id is None or trade_id not in self.open_trades:
             return None
         trade = self.open_trades.pop(trade_id)
