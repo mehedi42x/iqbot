@@ -387,7 +387,7 @@ def interactive_menu(env_file: str = ".env", input_fn=input,
         try:
             _COMMANDS[command](args)
         except (ConfigError, ClientError, orders.OrderError,
-                KeyError, ValueError) as exc:
+                KeyError, ValueError, RuntimeError) as exc:
             print(design.error(str(exc)))
         except KeyboardInterrupt:
             print(design.warning("stopped by user"))
@@ -414,7 +414,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     try:
         return _COMMANDS[args.command](args)
     except (ConfigError, ClientError, orders.OrderError,
-            KeyError, ValueError) as exc:
+            KeyError, ValueError, RuntimeError) as exc:
         print(design.error(str(exc)), file=sys.stderr)
         return 2
     except KeyboardInterrupt:

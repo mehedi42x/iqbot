@@ -117,13 +117,15 @@ class AssetTests(unittest.TestCase):
 
 class OrderTests(unittest.TestCase):
     def test_expiry_ladder_alignment(self):
-        # 12:00:40 -> next boundary 12:01:00 for a 1-minute trade.
+        # Purchasing closes ~30s before expiry (live rejection
+        # 2026-12-12: "Time for purchasing options is over").
         base = 12 * 3600
-        self.assertEqual(expiry_for_duration(base + 40, 1), base + 60)
-        # Within 5s buffer of boundary -> skip to following boundary.
+        # :20 -> expiry at next boundary (40s to purchase).
+        self.assertEqual(expiry_for_duration(base + 20, 1), base + 60)
+        # :40 -> next boundary too close, skip one (80s trade).
+        self.assertEqual(expiry_for_duration(base + 40, 1), base + 120)
         self.assertEqual(expiry_for_duration(base + 57, 1), base + 120)
-        # 5-minute duration adds 4 extra minutes past first boundary.
-        self.assertEqual(expiry_for_duration(base + 40, 5), base + 60 + 240)
+        self.assertEqual(expiry_for_duration(base + 40, 5), base + 360)
 
     def test_turbo_and_binary_payloads(self):
         for trade_type, type_id in (("turbo", 3), ("binary", 1)):

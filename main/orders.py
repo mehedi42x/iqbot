@@ -46,18 +46,30 @@ def next_expiry(now_ts: float, duration_minutes: int, buffer_seconds: int = 5) -
     return expiry_for_duration(now_ts, duration_minutes, buffer_seconds)
 
 
-def expiry_for_duration(now_ts: float, duration_minutes: int, buffer_seconds: int = 5) -> int:
-    """Expiry timestamp for a trade lasting ``duration_minutes``.
+def expiry_for_duration(now_ts: float, duration_minutes: int,
+                        buffer_seconds: int = 30) -> int:
+    """Server expiry ladder (researched + live-confirmed 2026-12-12).
 
-    A 1-minute turbo placed at 12:00:40 expires 12:01:00 on the ladder
-    (the next boundary); longer durations add whole minutes.
+    Purchasing closes about 30s before expiry: at second :40 a
+    1-minute turbo expiring at the next boundary is rejected with
+    "Time for purchasing options is over".  Rule for 1-5 min:
+    second <= 30 -> floor minute + duration minutes;
+    second > 30  -> floor minute + (duration+1) minutes.
+    Longer binary durations use the 15-minute ladder.
     """
     if duration_minutes <= 0:
         raise OrderError("duration_minutes must be positive")
-    boundary = int(now_ts // 60 + 1) * 60
-    if boundary - now_ts < buffer_seconds:
-        boundary += 60
-    return boundary + (duration_minutes - 1) * 60
+    now = int(now_ts)
+    if duration_minutes <= 5:
+        floor_minute = now - (now % 60)
+        if now % 60 > 30:
+            return floor_minute + 60 * (duration_minutes + 1)
+        return floor_minute + 60 * duration_minutes
+    period = int(round(duration_minutes / 15)) or 1
+    quarter = now - (now % 900)
+    if now - quarter > 5 * 60:
+        return quarter + (period + 1) * 900
+    return quarter + period * 900
 
 
 @dataclass

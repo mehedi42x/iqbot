@@ -261,17 +261,29 @@ class ClientBroker:
             now_ts=self.client.server_now(),
             margin_enabled=self.config.enable_margin,
         )
-        event = self.client.request(name, version, body)
+        event = self.client.request(
+            name, version, body, timeout=15.0,
+            expect_names=("option", "buyComplete", "result",
+                          "digital-option-placed", "position-changed"))
         reply = event.body()
+        # Server rejection, e.g. {"message": "Time for purchasing..."}
+        if reply.get("isSuccessful") is False or (
+                reply.get("message") and not reply.get("id")):
+            raise orders.OrderError(
+                f"server rejected order: {reply.get('message') or redact(reply)}")
         trade_id = None
-        for key in ("id", "option_id", "position_id", "trade_id"):
-            if reply.get(key) is not None:
-                trade_id = str(reply[key])
+        nodes = [reply, reply.get("result") or {}, event.msg or {}]
+        for node in nodes:
+            if isinstance(node, dict):
+                for key in ("id", "option_id", "position_id", "trade_id"):
+                    if node.get(key) is not None:
+                        trade_id = str(node[key])
+                        break
+            if trade_id:
                 break
         if trade_id is None:
-            raise RuntimeError(
-                f"order reply had no trade id (unverified protocol?): {redact(reply)}"
-            )
+            raise orders.OrderError(
+                f"order reply had no trade id: {redact(reply)}")
         self.tracker.register(trade_id, request, time.time())
         return trade_id
 
@@ -369,6 +381,23 @@ class Trader:
             return max(self._candle_count_override, needed)
         return needed
 
+    def refresh_balance(self) -> Optional[float]:
+        """Fetch the REAL balance again and log it (after every trade)."""
+        fetch = getattr(self.broker, "fetch_balances", None)
+        if fetch is None:
+            return None
+        try:
+            balances = fetch()
+        except Exception as exc:  # noqa: BLE001 - report, don't crash loop
+            self.log(f"balance update failed: {exc}")
+            return None
+        selected = select_balance(balances, self.config.account_mode)
+        if selected is not None and selected.amount is not None:
+            self.log(f"balance: ${selected.amount:,.2f} "
+                     f"{selected.currency} ({self.config.account_mode})")
+            return selected.amount
+        return None
+
     def collect_results(self) -> list[orders.OpenTrade]:
         finished = self.broker.poll_results()
         for trade in finished:
@@ -389,6 +418,8 @@ class Trader:
                 )
             )
             self.log(f"result {trade.trade_id}: {trade.status} profit={trade.profit}")
+        if finished:
+            self.refresh_balance()
         return finished
 
     def step(self) -> str:
@@ -455,6 +486,7 @@ class Trader:
             )
         )
         self.log(f"placed {trade_id}: {request.direction} {request.asset_symbol}")
+        self.refresh_balance()
         return f"placed {trade_id}"
 
     def run(self, max_iterations: Optional[int] = None) -> str:
@@ -465,6 +497,7 @@ class Trader:
             iteration += 1
             status = self.step()
             self.log(status)
+            self.collect_results()
             if status.startswith("stopped:"):
                 return status
             if max_iterations is not None and iteration >= max_iterations:
