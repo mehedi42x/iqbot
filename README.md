@@ -57,10 +57,15 @@ pkg update && pkg upgrade -y
 pkg install -y python git
 git clone https://github.com/mehedi42x/iqbot.git
 cd iqbot
-pip install -r requirements.txt
-cp .env.example .env
+python setup.py
 nano .env
 ```
+
+`python setup.py` নিজে নিজেই সব করে দেবে: Termux-এর দরকারি
+সিস্টেম প্যাকেজ (git, nano, ca-certificates), সব Python প্যাকেজ
+(`requirements.txt`), `.env` ফাইল তৈরি (আগেরটা থাকলে ছোঁবে না),
+`logs/`/`data/` ফোল্ডার, শেষে যাচাই। শুধু দেখতে চাইলে
+`python setup.py --dry-run`, যাচাই করতে `python setup.py --check`।
 
 `.env`-এ নিজের `IQ_EMAIL` / `IQ_PASSWORD` বসাও। বাকি সেটিং আপাতত
 ডিফল্টই রাখো (`IQ_ACCOUNT_MODE=PRACTICE`, `IQ_DRY_RUN=true`)।
@@ -152,6 +157,7 @@ python -m unittest discover -s tests -v
 ```
 iqbot/                  (repo root)
   bot.py                <- python bot.py চালালেই বট রান (মেনু + কমান্ড)
+  setup.py              <- python setup.py চালালেই সব প্যাকেজ অটো ইনস্টল
   strategy/             <- শুধু স্ট্র্যাটেজি থাকে এখানে
     base.py             strategy interface (Candle / Signal)
     ema_rsi.py          EMA + RSI স্টার্টার স্ট্র্যাটেজি
