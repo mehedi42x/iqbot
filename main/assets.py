@@ -221,12 +221,28 @@ ASSET_IDS_FILE = Path(__file__).with_name("asset_ids.json")
 
 
 def load_asset_ids_file(path: str | Path = ASSET_IDS_FILE) -> list[Asset]:
-    """Read the per-mode asset/active-id file (main/asset_ids.json)."""
+    """Read main/asset_ids.json: ONE active_id per asset (same in
+    blitz/binary/digital), payouts per mode.  Old per-mode format
+    is still accepted."""
     try:
         data = json.loads(Path(path).read_text(encoding="utf-8"))
     except Exception:
         return []
     by_symbol: dict[str, Asset] = {}
+    for row in data.get("assets") or []:
+        symbol = normalize_symbol(str(row.get("symbol") or ""))
+        if not symbol or not isinstance(row.get("active_id"), int):
+            continue
+        asset = Asset(active_id=row["active_id"], symbol=symbol,
+                      is_open=bool(row.get("is_open", False)))
+        for mode in row.get("modes") or ["blitz", "binary", "digital"]:
+            asset.mode_ids[mode] = row["active_id"]
+            if mode not in asset.option_types:
+                asset.option_types.append(mode)
+        for mode, payout in (row.get("payouts") or {}).items():
+            if isinstance(payout, (int, float)):
+                asset.mode_payouts[mode] = float(payout)
+        by_symbol[symbol] = asset
     for mode, rows in (data.get("modes") or {}).items():
         for row in rows or []:
             symbol = normalize_symbol(str(row.get("symbol") or ""))
@@ -244,16 +260,12 @@ def load_asset_ids_file(path: str | Path = ASSET_IDS_FILE) -> list[Asset]:
 
 def save_asset_ids_file(catalog: "AssetCatalog",
                         path: str | Path = ASSET_IDS_FILE) -> Path:
-    """Write every collected asset/active-id, separated by mode."""
-    grouped = {mode: [{"symbol": a.symbol,
-                        "active_id": a.mode_ids.get(mode, a.active_id),
-                        "payout_percent": a.mode_payouts.get(
-                            mode, a.payout_percent),
-                        "is_open": a.is_open}
-                       for a in catalog.assets
-                       if mode in a.mode_ids or not a.mode_ids]
-               for mode in ("blitz", "binary", "digital")}
+    """Write every collected asset with its single active_id."""
+    rows = [{"symbol": a.symbol, "active_id": a.active_id,
+             "modes": sorted(a.mode_ids) or a.option_types,
+             "payouts": a.mode_payouts, "is_open": a.is_open}
+            for a in catalog.assets]
     target = Path(path)
-    target.write_text(json.dumps({"modes": grouped}, indent=2),
+    target.write_text(json.dumps({"assets": rows}, indent=2),
                       encoding="utf-8")
     return target
