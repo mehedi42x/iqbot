@@ -33,6 +33,12 @@ def _default_http_post(url: str, json_body: dict, headers: dict, timeout: float)
     return requests.post(url, json=json_body, headers=headers, timeout=timeout)
 
 
+def _default_http_get(url: str, headers: dict, timeout: float):
+    import requests
+
+    return requests.get(url, headers=headers, timeout=timeout)
+
+
 def _default_ws_factory(url: str, headers: list[str], timeout: float):
     import websocket  # websocket-client, local import for testability
 
@@ -44,12 +50,15 @@ class IQClient:
         self,
         config: Config,
         http_post: Optional[Callable] = None,
+        http_get: Optional[Callable] = None,
         ws_factory: Optional[Callable] = None,
         sleep_fn: Callable[[float], None] = time.sleep,
         on_event: Optional[EventCallback] = None,
     ) -> None:
         self.config = config
         self._http_post = http_post or _default_http_post
+        self._http_get = http_get or _default_http_get
+        self.seen_event_names: list[str] = []
         self._ws_factory = ws_factory or _default_ws_factory
         self._sleep = sleep_fn
         self.on_event = on_event
@@ -222,17 +231,24 @@ class IQClient:
             self.send_frame(protocol.unsubscribe_frame(name))
 
     def _dispatch(self, event: protocol.Event) -> None:
+        self.seen_event_names.append(event.name)
         if event.is_time_sync:
             server_time = protocol.extract_server_time(event)
             if server_time:
                 self.server_time_offset = server_time - time.time()
-        if event.request_id:
-            with self._pending_lock:
-                slot = self._pending.get(event.request_id)
-            if slot is not None:
-                slot["event"] = event
-                slot["done"].set()
-                return
+        with self._pending_lock:
+            slot = self._pending.get(event.request_id or "")
+            if slot is None:
+                # Some services reply without our request_id; match by
+                # the expected event name while that request is pending.
+                for pending in self._pending.values():
+                    if event.name in pending.get("expect_names", ()):
+                        slot = pending
+                        break
+        if slot is not None:
+            slot["event"] = event
+            slot["done"].set()
+            return
         callback_entry = self._subscriptions.get(event.name)
         if callback_entry and callback_entry[1] is not None:
             callback_entry[1](event)
@@ -269,11 +285,13 @@ class IQClient:
         version: str,
         body: Optional[dict[str, Any]] = None,
         timeout: Optional[float] = None,
+        expect_names: tuple[str, ...] = (),
     ) -> protocol.Event:
         """Send a sendMessage request and wait for its correlated reply."""
         request_id = protocol.next_request_id()
         frame = protocol.send_message_frame(name, version, body, request_id)
-        slot: dict[str, Any] = {"done": threading.Event(), "event": None}
+        slot: dict[str, Any] = {"done": threading.Event(), "event": None,
+                                "expect_names": tuple(expect_names)}
         with self._pending_lock:
             self._pending[request_id] = slot
         try:
@@ -293,6 +311,46 @@ class IQClient:
         finally:
             with self._pending_lock:
                 self._pending.pop(request_id, None)
+
+    def wait_for_events(self, names: tuple[str, ...],
+                        timeout: float = 2.0) -> bool:
+        """Brief wait for auth/profile broadcasts after the ssid frame."""
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            if any(name in self.seen_event_names for name in names):
+                return True
+            self._sleep(0.1)
+        return any(name in self.seen_event_names for name in names)
+
+    def get_profile(self, timeout: float = 8.0) -> dict[str, Any]:
+        """HTTP profile (contains real balances) using the SSID cookie.
+
+        Fallback when the WS get-balances service does not answer.
+        SSID is sent only as the cookie to iqoption.com, never logged.
+        """
+        if not self.ssid:
+            self.login()
+        headers = {
+            "Accept": "application/json",
+            "Cookie": f"ssid={self.ssid}",
+            "Origin": self.config.origin,
+            "Referer": self.config.origin + "/en/trade",
+            "User-Agent": self.config.user_agent,
+        }
+        errors = []
+        for path in ("/api/getprofile", "/api/profile"):
+            url = self.config.origin.rstrip("/") + path
+            try:
+                response = self._http_get(url, headers, timeout)
+                status = getattr(response, "status_code", None)
+                data = response.json()
+            except Exception as exc:  # noqa: BLE001 - try next endpoint
+                errors.append(f"{path}: {redact_text(str(exc))[:120]}")
+                continue
+            if isinstance(data, dict) and status in (None, 200):
+                return data
+            errors.append(f"{path}: HTTP {status}")
+        raise ClientError("profile fetch failed (" + "; ".join(errors) + ")")
 
     def server_now(self) -> float:
         return time.time() + self.server_time_offset

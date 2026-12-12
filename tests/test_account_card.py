@@ -21,7 +21,7 @@ from strategy import available_strategies, get_strategy  # noqa: E402
 
 def full_card(**overrides):
     kwargs = dict(
-        connected=True, email="mehedi42x@gmail.com",
+        connected=True,
         account_mode="PRACTICE", balance=9990.58, currency="USD",
         other_mode="REAL", other_balance=0.0, user_balance_id=12345,
         strategy_display="EMA + RSI", strategy_id="ema_rsi",
@@ -40,7 +40,7 @@ class AccountCardTests(unittest.TestCase):
     def test_card_shows_everything(self):
         out = full_card()
         for needle in (
-            "ACCOUNT DETAILS", "● Connected", "me***@gmail.com",
+            "ACCOUNT DETAILS", "● Connected",
             "PRACTICE", "safe demo", "$9,990.58", "REAL", "$0.00",
             "12345", "Strategy   : EMA + RSI (ema_rsi)",
             "EURUSD", "digital", "Per trade", "$1.00", "Expiry: 1 min",
@@ -176,7 +176,8 @@ class MenuStartupTests(unittest.TestCase):
             self.assertIn("Strategy   : EMA + RSI (ema_rsi)", out)
             self.assertNotIn("Params", out)
             self.assertNotIn("EMA 9/21", out)
-            self.assertIn("me***@gmail.com", out)
+            self.assertNotIn("gmail.com", out)
+            self.assertNotIn("Email", out)
             self.assertNotIn("hunter2", out)
             self.assertNotIn("mehedi42x@gmail.com", out)
 
@@ -216,6 +217,52 @@ class MenuStartupTests(unittest.TestCase):
             self.assertEqual(code, 0)
             self.assertIn("credentials not set", out)
             self.assertIn("unknown - not fetched", out)
+
+
+
+
+class RealBalanceFetchTests(unittest.TestCase):
+    def test_numeric_balance_types_and_profile_extract(self):
+        from main.trader import extract_balances, select_balance, other_balance
+        profile = {"data": {"balance": 9990.58, "balance_id": 555,
+                            "balance_type": 4, "currency": "USD",
+                            "balances": [
+                                {"id": 555, "type": 4, "amount": 9990.58,
+                                 "currency": "USD"},
+                                {"id": 777, "type": 1, "amount": 0.0,
+                                 "currency": "USD"}]}}
+        rows = extract_balances(profile)
+        self.assertEqual(select_balance(rows, "PRACTICE").amount, 9990.58)
+        self.assertEqual(select_balance(rows, "PRACTICE").user_balance_id, 555)
+        self.assertEqual(other_balance(rows, "PRACTICE").mode, "REAL")
+
+    def test_fetch_balances_profile_fallback_after_ws_timeout(self):
+        from main.config import Config
+        from main.trader import ClientBroker
+        from main.client import ClientError
+
+        class FakeClient:
+            on_event = None
+            def wait_for_events(self, names, timeout=2.0):
+                return False
+            def request(self, *a, **k):
+                raise ClientError("request internal-billing.get-balances timed out")
+            def get_profile(self, timeout=8.0):
+                return {"balances": [
+                    {"id": 555, "type": 4, "amount": 9990.58, "currency": "USD"},
+                    {"id": 777, "type": 1, "amount": 0.0, "currency": "USD"}]}
+
+        cfg = Config.from_env({"IQ_EMAIL": "a@b.c", "IQ_PASSWORD": "x"},
+                              env_file=None)
+        broker = ClientBroker(FakeClient(), cfg)
+        rows = broker.fetch_balances(timeout=1)
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(broker.user_balance_id, 555)
+
+    def test_banner_no_backslashes_and_card_no_email(self):
+        from main import design
+        self.assertNotIn("\\", design.banner(width=80, color=False))
+        self.assertNotIn("Email", design.account_card(width=64, color=False))
 
 
 if __name__ == "__main__":

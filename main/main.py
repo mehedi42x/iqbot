@@ -74,8 +74,10 @@ def load_account_details(config: Config) -> AccountSnapshot:
         return AccountSnapshot(
             error="credentials not set in .env (IQ_EMAIL/IQ_PASSWORD)")
     client = IQClient(config)
+    connected = False
     try:
         client.connect()
+        connected = True
         broker = ClientBroker(client, config)
         balances = broker.fetch_balances()
         selected = select_balance(balances, config.account_mode)
@@ -91,7 +93,10 @@ def load_account_details(config: Config) -> AccountSnapshot:
                              else broker.user_balance_id),
         )
     except Exception as exc:  # login/network/protocol: show, don't crash
-        return AccountSnapshot(error=redact_text(str(exc))[:300])
+        prefix = "balance fetch failed: " if connected else ""
+        return AccountSnapshot(
+            connected=connected,
+            error=prefix + redact_text(str(exc))[:300])
     finally:
         try:
             client.close()
@@ -121,7 +126,6 @@ def _account_card(config: Config,
     return design.account_card(
         connected=snapshot.connected,
         connection_error=snapshot.error,
-        email=config.email,
         account_mode=config.account_mode,
         balance=snapshot.balance,
         currency=snapshot.currency,

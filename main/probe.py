@@ -32,6 +32,7 @@ class ProbeRecorder:
         self.path = Path(path)
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self.count = 0
+        self.names: dict[str, int] = {}
 
     def record(self, event: protocol.Event) -> None:
         row = redact(
@@ -45,6 +46,7 @@ class ProbeRecorder:
         with self.path.open("a", encoding="utf-8") as handle:
             handle.write(json.dumps(row) + "\n")
         self.count += 1
+        self.names[event.name] = self.names.get(event.name, 0) + 1
 
 
 def default_probe_path() -> Path:
@@ -88,5 +90,8 @@ def run_probe(
     finally:
         client.on_event = previous
         client.close()
+    summary = ", ".join(f"{k} x{v}" for k, v in
+                        sorted(recorder.names.items())) or "none"
     log_fn(f"probe done: {recorder.count} frames in {recorder.path}")
+    log_fn(f"probe events: {summary}")
     return recorder.path

@@ -18,7 +18,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Mapping, Optional
 
-from .redact import REDACTED, mask_email
+from .redact import REDACTED
 
 REAL_CONFIRM_PHRASE = "I_UNDERSTAND_REAL_MONEY"
 ACCOUNT_MODES = ("PRACTICE", "REAL")
@@ -211,7 +211,7 @@ class Config:
     def safe_summary(self) -> dict[str, object]:
         """Config summary safe to print: secrets masked, never revealed."""
         return {
-            "email": mask_email(self.email),
+            "credentials": "set" if (self.email and self.password) else "not set",
             "password": REDACTED if self.password else "(not set)",
             "account_mode": self.account_mode,
             "allow_real": self.allow_real,

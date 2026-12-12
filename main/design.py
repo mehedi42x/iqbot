@@ -11,7 +11,6 @@ import shutil
 import sys
 from typing import Iterable, Optional, Sequence
 
-from .redact import mask_email
 
 RESET = "\033[0m"
 BOLD = "\033[1m"
@@ -54,23 +53,23 @@ def _fit(text: str, width: int) -> str:
 
 
 _BANNER_WIDE = [
-    "  ___ ___  ____   ___ _____",
-    " |_ _/ _ \\| __ ) / _ \\_   _|",
-    "  | | | | |  _ \\| | | || |  ",
-    "  | | |_| | |_) | |_| || |  ",
-    " |___\\__\\_\\____/ \\___/ |_|  ",
+    "██╗ ██████╗ ██████╗  ██████╗ ████████╗",
+    "██║██╔═══██╗██╔══██╗██╔═══██╗╚══██╔══╝",
+    "██║██║   ██║██████╔╝██║   ██║   ██║   ",
+    "██║██║▄▄ ██║██╔══██╗██║   ██║   ██║   ",
+    "██║╚██████╔╝██████╔╝╚██████╔╝   ██║   ",
+    "╚═╝ ╚══▀▀═╝ ╚═════╝  ╚═════╝    ╚═╝   ",
 ]
 _BANNER_NARROW = [
-    "  ___ ___  ___  ___ _____",
-    " |_ _/ _ \\| _ )/ _ \\_   _|",
-    "  | | (_) | _ \\ (_) || | ",
-    " |___\\__\\_\\___/\\___/ |_| ",
+    "╔══════════════════════╗",
+    "║  ◆  I Q B O T  ◆     ║",
+    "╚══════════════════════╝",
 ]
 
 
 def banner(width: Optional[int] = None, color: Optional[bool] = None) -> str:
     w = term_width(width)
-    art = _BANNER_WIDE if w >= 56 else _BANNER_NARROW
+    art = _BANNER_WIDE if w >= 44 else _BANNER_NARROW
     lines = [paint(_fit(line, w), BOLD, CYAN, color=color) for line in art]
     tag = "IQ Option  •  Termux Auto Bot  •  PRACTICE-first"
     lines.append(paint(_fit("  " + tag, w), DIM, color=color))
@@ -155,7 +154,6 @@ def _wrap(text: str, width: int) -> list[str]:
 def account_card(*, connected: Optional[bool] = None,
                  connection_error: Optional[str] = None,
                  connection_label: Optional[str] = None,
-                 email: str = "",
                  account_mode: str = "PRACTICE",
                  balance: Optional[float] = None,
                  currency: str = "USD",
@@ -181,7 +179,7 @@ def account_card(*, connected: Optional[bool] = None,
     """Rich ACCOUNT DETAILS card shown at the top on startup.
 
     Presentation only: every value is passed in by main/main.py.
-    Email is masked here; password/SSID are never accepted as input.
+    No email/secrets are accepted as input or shown.
     """
     w = term_width(width)
     mode = (account_mode or "PRACTICE").upper()
@@ -201,7 +199,6 @@ def account_card(*, connected: Optional[bool] = None,
         for line in _wrap(str(connection_error), max(16, w - 8)):
             rows.append(f"  ↳ {line}")
     rows += [
-        f"Email      : {mask_email(email)}",
         f"Account    : {mode}"
         + ("  ● safe demo" if mode == "PRACTICE" else "  ● REAL MONEY"),
         f"Balance    : {_money(balance, currency)}",

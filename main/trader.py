@@ -25,10 +25,10 @@ from typing import Any, Callable, Optional, Protocol, Sequence
 
 from . import orders, protocol
 from .assets import Asset, AssetCatalog, parse_catalog
-from .client import IQClient
+from .client import ClientError, IQClient
 from .config import Config
 from .orders import OrderTracker, TradeRequest
-from .redact import redact
+from .redact import redact, redact_text
 from .risk import RiskBlocked, RiskManager
 from strategy.base import Candle, Strategy
 from strategy import get_strategy
@@ -58,6 +58,13 @@ class BalanceInfo:
 
 
 def _balance_mode(row: dict) -> str:
+    # Numeric enum seen live in profile payloads: 1=REAL, 4=PRACTICE.
+    for key in ("type", "balance_type", "account_type"):
+        value = row.get(key)
+        if value == 1 or value == "1":
+            return "REAL"
+        if value == 4 or value == "4":
+            return "PRACTICE"
     raw = " ".join(
         str(row.get(key) or "")
         for key in ("type", "account_type", "kind", "name", "mode")
@@ -125,6 +132,37 @@ def other_balance(balances: Any, mode: str) -> Optional[BalanceInfo]:
     return None
 
 
+def extract_balances(payload: Any) -> list[dict[str, Any]]:
+    """Find real balance rows in WS/profile payloads (nested wrappers).
+
+    Handles {"balances": [...]}, {"data": {"balances": [...]}} and a
+    bare profile {"balance": x, "balance_id": y, "balance_type": 4,
+    "currency": "USD", "demo": 1}.
+    """
+    if isinstance(payload, list):
+        rows = [r for r in payload if isinstance(r, dict)]
+        return rows
+    if not isinstance(payload, dict):
+        return []
+    balances = payload.get("balances")
+    if isinstance(balances, list) and balances:
+        return [r for r in balances if isinstance(r, dict)]
+    if isinstance(balances, dict) and balances:
+        return [r for r in balances.values() if isinstance(r, dict)]
+    for key in ("data", "result", "profile", "msg", "body"):
+        nested = extract_balances(payload.get(key))
+        if nested:
+            return nested
+    if isinstance(payload.get("balance"), (int, float)):
+        return [{
+            "id": payload.get("balance_id"),
+            "type": payload.get("balance_type"),
+            "amount": payload.get("balance"),
+            "currency": payload.get("currency") or "USD",
+        }]
+    return []
+
+
 class ClientBroker:
     """IQClient-backed broker.  All wire shapes UNVERIFIED (protocol.py)."""
 
@@ -150,19 +188,53 @@ class ClientBroker:
         self.catalog = AssetCatalog(parse_catalog(event.body() or event.msg))
         return self.catalog
 
-    def fetch_balances(self) -> list[dict[str, Any]]:
+    def fetch_balances(self, timeout: float = 8.0) -> list[dict[str, Any]]:
+        """Real balances: WS get-balances first, HTTP profile fallback.
+
+        Live 2026-12-12: WS internal-billing.get-balances timed out on
+        Termux while login worked, so the profile endpoint (which
+        carries balances[]) is the fallback.  Bounded timeouts keep
+        startup snappy.
+        """
+        errors: list[str] = []
+        balances: list[dict[str, Any]] = []
+        # Give the socket a moment to finish auth broadcasts.
+        try:
+            self.client.wait_for_events(
+                ("profile", "authenticated", "balances",
+                 "balance-changed", "timeSync"), timeout=2.0)
+        except Exception:
+            pass
         name, version = protocol.SERVICE_GET_BALANCES
-        event = self.client.request(name, version, {})
-        body = event.body()
-        balances = body.get("balances") or body.get("result") or []
-        if isinstance(balances, dict):
-            balances = list(balances.values())
-        # Pick the balance matching the configured account mode.
+        try:
+            event = self.client.request(
+                name, version, {}, timeout=timeout,
+                expect_names=("balances", "result", name,
+                              "internal-billing.balances"))
+            balances = extract_balances(event.body() or event.msg)
+            if not balances:
+                errors.append("ws get-balances: empty reply")
+        except Exception as exc:  # noqa: BLE001 - fall back to profile
+            errors.append(redact_text(str(exc))[:160])
+        if not balances or select_balance(
+                balances, self.config.account_mode) is None:
+            try:
+                profile = self.client.get_profile(timeout=timeout)
+                profile_balances = extract_balances(profile)
+                if profile_balances:
+                    balances = profile_balances
+                else:
+                    errors.append("profile: no balances in payload")
+            except Exception as exc:  # noqa: BLE001
+                errors.append(redact_text(str(exc))[:200])
+        if not balances:
+            raise ClientError(
+                "could not fetch real balances (" + "; ".join(errors) + ")")
         self.balances_info = parse_balances(balances)
         selected = select_balance(balances, self.config.account_mode)
         if selected is not None and selected.user_balance_id is not None:
             self.user_balance_id = selected.user_balance_id
-        return balances if isinstance(balances, list) else []
+        return balances
 
     def get_candles(self, asset: Asset, size_seconds: int, count: int) -> list[Candle]:
         name, version = protocol.SERVICE_GET_CANDLES
