@@ -567,11 +567,12 @@ class Trader:
             balance = self.refresh_balance(log=False)
             for trade in finished:
                 from datetime import datetime as _dt
-                self.log(design.trade_line(
+                line = design.trade_line(
                     _dt.fromtimestamp(trade.placed_at).strftime("%H:%M:%S"),
                     trade.request.asset_symbol,
                     trade.request.direction,
-                    profit=trade.profit or 0.0, balance=balance))
+                    profit=trade.profit or 0.0, balance=balance)
+                print("\r\033[K" + line, flush=True)
         return finished
 
     def step(self) -> str:
@@ -621,10 +622,6 @@ class Trader:
         if request.user_balance_id is None:
             request.user_balance_id = getattr(
                 self.broker, "user_balance_id", None)
-        self.log(f"order: mode={self.config.account_mode} "
-                 f"balance_id={request.user_balance_id} "
-                 f"active_id={request.active_id} "
-                 f"type={request.trade_type} amount=${request.amount:.2f}")
         try:
             trade_id = self.broker.place_order(request)
         except orders.OrderError as exc:
@@ -660,9 +657,9 @@ class Trader:
             )
         )
         from datetime import datetime as _dt
-        self.log(design.trade_line(
+        print(design.trade_line(
             _dt.now().strftime("%H:%M:%S"), request.asset_symbol,
-            request.direction))
+            request.direction), end="", flush=True)
         self.refresh_balance(log=False)
         return f"placed {trade_id}"
 

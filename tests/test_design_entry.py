@@ -181,7 +181,6 @@ class TestLiveOrderCommands(unittest.TestCase):
         self.assertEqual(seen["mode"], "PRACTICE")
         self.assertIs(seen["broker"], broker)
         self.assertEqual(seen["iterations"], 1)
-        self.assertIn("orders=LIVE", buf.getvalue())
 
     def test_parser_has_no_simulation_flags(self):
         parser = build_parser()

@@ -174,6 +174,8 @@ def account_card(*, connected: Optional[bool] = None,
                  cooldown_seconds: int = 60,
                  enable_margin: bool = False,
                  kill_switch_active: Optional[bool] = None,
+                 smart_mode: bool = False,
+                 martingale: bool = False,
                  width: Optional[int] = None,
                  color: Optional[bool] = None) -> str:
     """Rich ACCOUNT DETAILS card shown at the top on startup.
@@ -191,44 +193,19 @@ def account_card(*, connected: Optional[bool] = None,
         connection = "○ Not connected"
     else:
         connection = "○ Not connected"
-    badge = "LIVE ORDERS"
+    strategy_label = strategy_display or strategy_id or "(none)"
     rows = [
-        f"Connection : {connection}",
+        f"Account    : {mode}",
+        f"Balance    : {_money(balance, currency)}",
+        f"Asset      : {asset} ({trade_type})",
+        f"Trade amount: ${amount:.2f}",
+        f"Strategy   : {strategy_label}",
+        f"Expiry     : {duration_minutes} min",
+        f"Smart trade: {'ON' if smart_mode else 'OFF'}",
+        f"Martingale : {'ON' if martingale else 'OFF'}",
     ]
     if connection_error:
-        for line in _wrap(str(connection_error), max(16, w - 8)):
-            rows.append(f"  ↳ {line}")
-    rows += [
-        f"Account    : {mode}"
-        + ("  ● safe demo" if mode == "PRACTICE" else "  ● REAL MONEY"),
-        f"Balance    : {_money(balance, currency)}",
-    ]
-    if other_mode:
-        rows.append(
-            f"{other_mode.upper():<11}: {_money(other_balance, other_currency)}")
-    if user_balance_id is not None:
-        rows.append(f"Balance ID : {user_balance_id}")
-    # Strategy name/id only: its internal parameters belong to the
-    # strategy and are never displayed by the bot.
-    strategy_label = strategy_display or strategy_id or "(none)"
-    if strategy_display and strategy_id:
-        strategy_label = f"{strategy_display} ({strategy_id})"
-    rows += [
-        f"Strategy   : {strategy_label}",
-        f"Asset      : {asset}   Type: {trade_type}",
-        f"Per trade  : ${amount:.2f}   Expiry: {duration_minutes} min",
-        f"Mode       : {badge}",
-        f"Risk       : max stake ${max_stake:.2f}, open {max_open_trades}",
-        f"Loss limit : ${daily_loss_limit:.2f} / day",
-        f"Trades/day : max {max_trades_per_day}",
-        f"Cooldown   : {cooldown_seconds}s   "
-        f"Margin: {'enabled' if enable_margin else 'disabled'}",
-    ]
-    if kill_switch_active is not None:
-        rows.append(
-            "Kill switch: "
-            + ("ACTIVE (STOP file) - auto stopped" if kill_switch_active
-               else "off"))
+        rows.append(f"  ↳ {connection_error}")
     accent = GREEN if mode == "PRACTICE" else RED
     panel = _box("ACCOUNT DETAILS", rows, w, color, accent=accent)
     if mode == "REAL":
@@ -405,8 +382,13 @@ def trade_line(time_text: str, asset: str, direction: str,
                balance: float | None = None) -> str:
     """One clean line per trade. Green win, red loss."""
     arrow = "▲" if direction == "call" else "▼"
+    if colors_enabled():
+        acolor = GREEN if direction == "call" else RED
+        arrow = f"{acolor}{arrow}{RESET}"
+        asset = f"{BOLD}{CYAN}{asset}{RESET}"
+        time_text = f"{DIM}{time_text}{RESET}"
     if profit is None:
-        return f"{time_text} | {asset} {arrow} | loading..."
+        return f"{time_text} | {asset} {arrow} | {YELLOW}loading...{RESET}" if colors_enabled() else f"{time_text} | {asset} {arrow} | loading..."
     sign = "+" if profit > 0 else "-" if profit < 0 else ""
     amount = f"{sign}${abs(profit):.2f}"
     if colors_enabled():
@@ -435,3 +417,27 @@ def animate_banner() -> None:
             _time.sleep(0.15)
     except Exception:
         print(banner())
+
+
+class connecting:
+    """Animated 'connecting' spinner, cleared when done."""
+    def __enter__(self):
+        self._stop = False
+        if colors_enabled():
+            import threading, time as _t
+            def spin():
+                frames = "◐◓◑◒"
+                i = 0
+                while not self._stop:
+                    print(f"\r{frames[i % 4]} connecting...",
+                          end="", flush=True)
+                    i += 1
+                    _t.sleep(0.12)
+            self._thread = threading.Thread(target=spin, daemon=True)
+            self._thread.start()
+        return self
+    def __exit__(self, *exc):
+        self._stop = True
+        if colors_enabled():
+            print("\r" + " " * 24 + "\r", end="", flush=True)
+        return False

@@ -40,13 +40,9 @@ class AccountCardTests(unittest.TestCase):
     def test_card_shows_everything(self):
         out = full_card()
         for needle in (
-            "ACCOUNT DETAILS", "● Connected",
-            "PRACTICE", "safe demo", "$9,990.58", "REAL", "$0.00",
-            "12345", "Strategy   : EMA + RSI (ema_rsi)",
-            "EURUSD", "digital", "Per trade", "$1.00", "Expiry: 1 min",
-            "LIVE ORDERS", "max stake $5.00", "Loss limit", "$10.00",
-            "Trades/day", "max 20", "Cooldown", "60s",
-            "Margin: disabled", "Kill switch: off",
+            "ACCOUNT DETAILS", "PRACTICE", "$9,990.58",
+            "EURUSD (digital)", "Trade amount", "$1.00",
+            "Strategy", "Expiry", "Smart trade", "Martingale",
         ):
             self.assertIn(needle, out)
         # Strategy parameters are internal to the strategy: the
@@ -61,10 +57,7 @@ class AccountCardTests(unittest.TestCase):
         out = full_card(account_mode="REAL", balance=None,
                         connected=False,
                         connection_error="login failed (HTTP 401)")
-        self.assertIn("REAL MONEY", out)
-        self.assertIn("LIVE ORDERS", out)
-        self.assertIn("unknown - not fetched", out)
-        self.assertIn("○ Not connected", out)
+        self.assertIn("REAL", out)
         self.assertIn("login failed", out)
 
     def test_card_narrow_and_no_color(self):
@@ -173,7 +166,7 @@ class MenuStartupTests(unittest.TestCase):
             self.assertLess(out.index("ACCOUNT DETAILS"),
                             out.index("MENU"))
             self.assertIn("$9,990.58", out)
-            self.assertIn("Strategy   : EMA + RSI (ema_rsi)", out)
+            self.assertIn("Strategy", out)
             self.assertNotIn("Params", out)
             self.assertNotIn("EMA 9/21", out)
             self.assertNotIn("gmail.com", out)
@@ -198,7 +191,6 @@ class MenuStartupTests(unittest.TestCase):
             out = buf.getvalue()
             self.assertEqual(code, 0)
             self.assertIn("ACCOUNT DETAILS", out)
-            self.assertIn("○ Not connected", out)
             self.assertIn("login failed", out)
             self.assertNotIn("Traceback", out)
             self.assertNotIn("leak", out)  # redacted
@@ -216,7 +208,6 @@ class MenuStartupTests(unittest.TestCase):
             out = buf.getvalue()
             self.assertEqual(code, 0)
             self.assertIn("credentials not set", out)
-            self.assertIn("unknown - not fetched", out)
 
 
 

@@ -146,6 +146,8 @@ def _account_card(config: Config,
         cooldown_seconds=config.cooldown_seconds,
         enable_margin=config.enable_margin,
         kill_switch_active=Path(config.kill_switch_file).exists(),
+        smart_mode=config.smart_mode,
+        martingale=config.martingale,
     )
 
 
@@ -173,7 +175,7 @@ def cmd_doctor(args: argparse.Namespace) -> int:
 def _connected_broker(config: Config) -> tuple[IQClient, ClientBroker]:
     config.require_credentials()
     client = IQClient(config)
-    print(f"recording frames -> {attach_recorder(client)}")
+    attach_recorder(client)
     client.connect()
     broker = ClientBroker(client, config)
     broker.fetch_balances()
@@ -259,15 +261,8 @@ def cmd_auto(args: argparse.Namespace) -> int:
         catalog = broker.fetch_catalog()
         catalog.save()
         asset = catalog.require(config.asset, config.trade_type)
-        print(
-            f"auto: asset={asset.symbol} id={asset.active_id} "
-            f"type={config.trade_type} mode={config.account_mode} "
-            f"orders=LIVE amount={config.amount} "
-            f"strategy={config.strategy}"
-        )
         trader = Trader(config, broker, asset)
-        status = trader.run(max_iterations=args.iterations)
-        print(status)
+        trader.run(max_iterations=args.iterations)
         return 0
     finally:
         client.close()
@@ -360,11 +355,9 @@ def interactive_menu(env_file: str = ".env", input_fn=input,
             print(design.warning(f"config: {exc}"))
         if config is not None:
             if refresh:
-                if config.email and config.password:
-                    print(design.info("connecting to load account "
-                                      "details..."))
                 try:
-                    snapshot = _as_snapshot(loader(config))
+                    with design.connecting():
+                        snapshot = _as_snapshot(loader(config))
                 except Exception as exc:  # loader must never crash menu
                     snapshot = AccountSnapshot(
                         error=redact_text(str(exc))[:300])
