@@ -182,6 +182,31 @@ class ClientBroker:
 
         client.on_event = _on_event
 
+    def ensure_result_subscriptions(self) -> None:
+        """Subscribe to the streams results actually arrive on.
+
+        Website-inspected: portfolio.position-changed per
+        instrument_type + user_balance_id, portfolio.order-changed
+        per instrument_type.  Without these, results may never push.
+        """
+        if getattr(self, "_result_subscribed", False):
+            return
+        self._result_subscribed = True
+        try:
+            for instrument in ("turbo-option", "binary-option",
+                               "digital-option"):
+                filters: dict[str, Any] = {"instrument_type": instrument}
+                if self.user_balance_id is not None:
+                    filters["user_balance_id"] = self.user_balance_id
+                self.client.subscribe("portfolio.position-changed", filters)
+            for instrument in ("turbo", "binary", "digital"):
+                self.client.subscribe(
+                    "portfolio.order-changed",
+                    {"instrument_type": instrument})
+            self.client.subscribe("internal-billing.balance-changed")
+        except Exception:
+            self._result_subscribed = False
+
     def fetch_catalog(self) -> AssetCatalog:
         name, version = protocol.SERVICE_INITIALIZATION
         event = self.client.request(
@@ -284,10 +309,33 @@ class ClientBroker:
         if trade_id is None:
             raise orders.OrderError(
                 f"order reply had no trade id: {redact(reply)}")
-        self.tracker.register(trade_id, request, time.time())
+        trade = self.tracker.register(trade_id, request, time.time())
+        selected = select_balance(self.balances_info,
+                                  self.config.account_mode)
+        if selected is not None and selected.amount is not None:
+            trade.raw["balance_before"] = selected.amount
+        self.ensure_result_subscriptions()
         return trade_id
 
     def poll_results(self) -> list[orders.OpenTrade]:
+        if self.tracker.open_count:
+            selected = select_balance(self.balances_info,
+                                      self.config.account_mode)
+            balance_now = selected.amount if selected else None
+            # Only fetch fresh balance when a trade may be stale.
+            stale = any(
+                time.time() > t.placed_at
+                + t.request.duration_minutes * 60 + 90
+                for t in self.tracker.open_trades.values())
+            if stale:
+                try:
+                    self.fetch_balances()
+                    selected = select_balance(
+                        self.balances_info, self.config.account_mode)
+                    balance_now = selected.amount if selected else None
+                except Exception:
+                    pass
+                self.tracker.expire_stale(time.time(), balance_now)
         return self.tracker.drain_finished()
 
     @property
@@ -434,6 +482,8 @@ class Trader:
     def step(self) -> str:
         """One loop iteration. Returns a short status string."""
         self.collect_results()
+        if self.open_count:
+            return "waiting-result"
         stop = self.risk.should_stop(now_ts=self.now_fn())
         if stop:
             return f"stopped: {stop}"
@@ -517,7 +567,10 @@ class Trader:
         while max_iterations is None or iteration < max_iterations:
             iteration += 1
             status = self.step()
-            if status == "no signal":
+            if status == "waiting-result":
+                self.log(design.waiting_line(
+                    "trade open — waiting for result..."))
+            elif status == "no signal":
                 self.log(design.waiting_line(
                     "no signal — waiting for next candle..."))
             elif status.startswith("blocked:"):

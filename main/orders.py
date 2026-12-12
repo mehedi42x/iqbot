@@ -252,6 +252,9 @@ class OrderTracker:
         if event.name not in (
             protocol.EVENT_OPTION_CLOSED,
             protocol.EVENT_POSITION_CHANGED,
+            "portfolio.position-changed",
+            "order-changed",
+            "portfolio.order-changed",
             protocol.EVENT_OPTION_REJECTED,
         ):
             return None
@@ -270,7 +273,7 @@ class OrderTracker:
             trade.profit = 0.0
         else:
             profit = None
-            for key in ("profit", "pnl"):
+            for key in ("profit", "pnl", "pnl_realized", "pnl_net"):
                 if isinstance(body.get(key), (int, float)):
                     profit = float(body[key])
                     break
@@ -294,6 +297,29 @@ class OrderTracker:
             trade.status = "won" if profit > 0 else "lost" if profit < 0 else "draw"
         self.finished.append(trade)
         return trade
+
+    def expire_stale(self, now_ts: float,
+                     balance_now: Optional[float]) -> list[OpenTrade]:
+        """Fallback: close trades long past expiry via balance delta.
+
+        If the result event never arrives, the settled balance tells
+        the truth: delta vs balance before the stake = real profit.
+        """
+        done = []
+        for trade_id, trade in list(self.open_trades.items()):
+            deadline = trade.placed_at + trade.request.duration_minutes * 60 + 90
+            if now_ts < deadline or balance_now is None:
+                continue
+            before = trade.raw.get("balance_before")
+            if not isinstance(before, (int, float)):
+                continue
+            profit = round(balance_now - float(before), 2)
+            trade.profit = profit
+            trade.status = "won" if profit > 0 else "lost" if profit < 0 else "draw"
+            del self.open_trades[trade_id]
+            self.finished.append(trade)
+            done.append(trade)
+        return done
 
     def drain_finished(self) -> list[OpenTrade]:
         finished, self.finished = self.finished, []
