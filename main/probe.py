@@ -35,6 +35,9 @@ class ProbeRecorder:
         self.names: dict[str, int] = {}
 
     def record(self, event: protocol.Event) -> None:
+        self.names[event.name] = self.names.get(event.name, 0) + 1
+        if event.name == protocol.EVENT_DIGITAL_PRICE:
+            return  # price spam: count only, do not write 10k frames
         row = redact(
             {
                 "received_at": time.time(),
@@ -46,7 +49,6 @@ class ProbeRecorder:
         with self.path.open("a", encoding="utf-8") as handle:
             handle.write(json.dumps(row) + "\n")
         self.count += 1
-        self.names[event.name] = self.names.get(event.name, 0) + 1
 
 
 def default_probe_path() -> Path:
@@ -72,11 +74,30 @@ def run_probe(
     client.on_event = _on_event
     try:
         client.connect()
-        for stream in PROBE_STREAMS:
-            client.subscribe(stream)
+        try:
+            client.wait_for_events(("profile",), timeout=10)
+        except Exception:
+            pass
+        profile = getattr(client, "profile_msg", None) or {}
+        user_id = profile.get("user_id") or profile.get("id")
+        balances = profile.get("balances") or []
+        balance_id = balances[0].get("id") if balances else None
+        for instrument in ("turbo-option", "binary-option",
+                           "digital-option"):
+            client.subscribe(
+                "portfolio.position-changed",
+                {"instrument_type": instrument, "user_id": user_id,
+                 "user_balance_id": balance_id}, version="3.0")
+        for instrument in ("turbo", "binary", "digital"):
+            client.subscribe(
+                "portfolio.order-changed",
+                {"instrument_type": instrument, "user_id": user_id},
+                version="2.0")
+        client.subscribe("internal-billing.balance-changed", {},
+                         version="1.0")
         # Also ask for the catalog + balances so those reply shapes land
         # in the capture; failures are recorded, not fatal.
-        for service in (protocol.SERVICE_INITIALIZATION, protocol.SERVICE_GET_BALANCES):
+        for service in (protocol.SERVICE_INITIALIZATION,):
             try:
                 event = client.request(service[0], service[1], {})
                 recorder.record(event)
