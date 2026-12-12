@@ -272,6 +272,7 @@ class OrderTracker:
             "order-changed",
             "portfolio.order-changed",
             protocol.EVENT_OPTION_REJECTED,
+            "option-changed", "socket-option-closed",
         ):
             return None
         body = event.body()
@@ -304,14 +305,15 @@ class OrderTracker:
                         # total returned incl. stake -> profit part
                         profit = float(body[key]) - trade.request.amount
                         break
-            status = str(body.get("status") or body.get("result") or "").lower()
+            status = str(body.get("status") or body.get("result")
+                         or body.get("win") or "").lower()
             if profit is None and status in ("win", "won"):
                 payout = trade.request.payout_percent or 0
                 profit = trade.request.amount * payout / 100.0
             if profit is None and status in ("lose", "lost", "loss"):
                 profit = -trade.request.amount
             final = status in ("win", "won", "lose", "lost", "loss",
-                               "closed", "draw", "equal") or bool(
+                               "loose", "closed", "draw", "equal") or bool(
                 body.get("close_time") or body.get("closed_at")) or (
                 event.name == protocol.EVENT_OPTION_CLOSED)
             if not final or profit is None:
@@ -325,6 +327,11 @@ class OrderTracker:
                 }
                 self.open_trades[trade_id] = trade
                 return None
+            if status in ("win", "loose", "lose", "equal") and \
+                    isinstance(body.get("profit_amount"), (int, float)):
+                # Live format: profit_amount = total returned
+                # (1.86 win / 0 loose on $1), so P/L = that - stake.
+                profit = float(body["profit_amount"]) - trade.request.amount
             # Some records put total returned (stake+profit) in the
             # profit field: 1.86 on a $1 86% win means +0.86 profit.
             if profit > trade.request.amount and trade.request.payout_percent:
