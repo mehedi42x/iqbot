@@ -268,10 +268,13 @@ class ClientBroker:
 
     def fetch_catalog(self) -> AssetCatalog:
         name, version = protocol.SERVICE_INITIALIZATION
-        event = self.client.request(
-            name, version, {}, timeout=15.0,
-            expect_names=("initialization-data", "result"))
-        live = parse_catalog(event.body() or event.msg)
+        try:
+            event = self.client.request(
+                name, version, {}, timeout=15.0,
+                expect_names=("initialization-data", "result"))
+            live = parse_catalog(event.body() or event.msg)
+        except Exception:
+            live = []  # fall back to collected asset_ids.json
         # Collect from main/asset_ids.json too, live data wins.
         merged = {a.normalized: a for a in load_asset_ids_file()}
         for asset in live:
