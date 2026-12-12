@@ -406,7 +406,8 @@ def interactive_menu(env_file: str = ".env", input_fn=input,
                 KeyError, ValueError, RuntimeError) as exc:
             print(design.error(str(exc)))
         except KeyboardInterrupt:
-            print(design.warning("stopped by user"))
+            print()  # Ctrl+C while running -> back to menu smoothly
+            refresh = True
         if command in ("probe", "balance", "trade", "auto"):
             refresh = True  # balance may have changed; refetch next loop
 
