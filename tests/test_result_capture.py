@@ -46,3 +46,47 @@ class ResultCaptureTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class FinalityTests(unittest.TestCase):
+    def _tracker(self):
+        from main.orders import OrderTracker, TradeRequest
+        t = OrderTracker()
+        req = TradeRequest(trade_type="binary", asset_symbol="EURJPY-OTC",
+                           active_id=79, direction="put", amount=1.0,
+                           duration_minutes=1, payout_percent=86)
+        t.register("123", req, 0)
+        return t
+
+    def test_open_snapshot_zero_stays_open(self):
+        from main import protocol
+        t = self._tracker()
+        self.assertIsNone(t.handle_event(protocol.Event(
+            name="position-changed",
+            msg={"id": 123, "status": "open", "pnl_realized": 0})))
+        self.assertEqual(t.open_count, 1)
+
+    def test_open_snapshot_nonzero_stays_open_live(self):
+        from main import protocol
+        t = self._tracker()
+        self.assertIsNone(t.handle_event(protocol.Event(
+            name="position-changed",
+            msg={"id": 123, "status": "open", "pnl_realized": 0.5})))
+        self.assertEqual(t.open_count, 1)
+        self.assertEqual(t.open_trades["123"].live["pnl"], 0.5)
+
+    def test_closed_zero_is_draw(self):
+        from main import protocol
+        t = self._tracker()
+        trade = t.handle_event(protocol.Event(
+            name="position-changed",
+            msg={"id": 123, "status": "closed", "pnl_realized": 0}))
+        self.assertEqual(trade.status, "draw")
+
+    def test_closed_positive_is_won(self):
+        from main import protocol
+        t = self._tracker()
+        trade = t.handle_event(protocol.Event(
+            name="position-changed",
+            msg={"id": 123, "status": "closed", "pnl_realized": 0.86}))
+        self.assertEqual(trade.status, "won")

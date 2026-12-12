@@ -669,6 +669,22 @@ class Trader:
                 current = candles[-1].close
         except Exception:
             pass
+        state = {
+            "trade_id": trade.trade_id, "mode": req.trade_type,
+            "asset": req.asset_symbol, "direction": req.direction,
+            "entry": req.asset_price, "current": current,
+            "seconds_left": left, "server": trade.live,
+        }
+        hook = getattr(self.strategy, "on_open_trade", None)
+        if hook is not None:
+            try:
+                decision = hook(state)
+                if decision == "close":
+                    self.log(design.warning(
+                        "strategy asked close; early-close flow is "
+                        "unverified, not executed"))
+            except Exception:
+                pass
         return design.live_trade_line(
             req.asset_symbol, req.direction, req.asset_price,
             current, left)

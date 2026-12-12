@@ -239,6 +239,7 @@ class OpenTrade:
     placed_at: float
     status: str = "open"  # open | won | lost | draw | rejected | closed
     profit: Optional[float] = None
+    live: dict[str, Any] = field(default_factory=dict)  # server snapshot
     raw: dict[str, Any] = field(default_factory=dict)
 
 
@@ -306,11 +307,17 @@ class OrderTracker:
                 profit = -trade.request.amount
             final = status in ("win", "won", "lose", "lost", "loss",
                                "closed", "draw", "equal") or bool(
-                body.get("close_time") or body.get("closed_at"))
-            if profit is None or (profit == 0 and not final):
-                # Open-position snapshot (pnl_realized=0 while running):
-                # NOT a result.  Keep tracking until the server sends
-                # the final record for this trade ID.
+                body.get("close_time") or body.get("closed_at")) or (
+                event.name == protocol.EVENT_OPTION_CLOSED)
+            if not final or profit is None:
+                # Open-position snapshot: NOT a result whatever the
+                # pnl value.  Keep live state, wait for final record.
+                trade.live = {
+                    "trade_id": trade_id, "status": status or "open",
+                    "pnl": profit,
+                    "entry_price": body.get("open_quote") or body.get("entry_price"),
+                    "current_price": body.get("close_quote") or body.get("current_price"),
+                }
                 self.open_trades[trade_id] = trade
                 return None
             trade.profit = profit
