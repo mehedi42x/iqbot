@@ -5,9 +5,11 @@ Two EMA(3) lines:
 - RED line   = EMA 3 of candle MAXIMUM (high)
 
 Rules:
-- Green candle AND candle above the green (minimum) EMA line
+- Green candle AND whole candle above green EMA line, no touch
+  (candle low > green line)
   -> BUY (call) for the next candle.
-- Red candle AND candle below the red (maximum) EMA line
+- Red candle AND whole candle below red EMA line, no touch
+  (candle high < red line)
   -> SELL (put) for the next candle.
 - Otherwise no trade.
 
@@ -42,12 +44,12 @@ class EmaMinMaxStrategy:
         green_line = _ema([c.low for c in candles])    # minimum EMA
         red_line = _ema([c.high for c in candles])     # maximum EMA
         candle = candles[-1]
-        if candle.close > candle.open and candle.close > green_line:
+        if candle.close > candle.open and candle.low > green_line:
             return Signal(
                 "call",
                 f"ema_minmax: green candle above green EMA3(min) "
                 f"{green_line:.5f}, buy")
-        if candle.close < candle.open and candle.close < red_line:
+        if candle.close < candle.open and candle.high < red_line:
             return Signal(
                 "put",
                 f"ema_minmax: red candle below red EMA3(max) "
