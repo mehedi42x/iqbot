@@ -1,10 +1,13 @@
-"""Pluggable strategies.
+"""EMA + RSI starter strategy — complete signal generation lives here.
 
-A strategy turns candles into a call/put/None signal.  The starter
-EMA-crossover + RSI filter exists so the pipeline can be tested end to
-end on the PRACTICE account.  No strategy here is claimed profitable:
-binary/turbo payouts mean the win rate must beat the payout breakeven
-(e.g. >55.6% at 80% payout) just to break even.
+All indicator parameters (EMA periods, RSI period/bands, timeframe,
+candle count) are internal to this file: the bot never sees, shows
+or configures them.  The strategy only hands the bot a finished
+Signal(direction, reason) or None.
+
+No strategy here is claimed profitable: binary/turbo payouts mean
+the win rate must beat the payout breakeven (e.g. >55.6% at 80%
+payout) just to break even.
 """
 from __future__ import annotations
 
@@ -53,6 +56,7 @@ class EmaRsiStrategy:
 
     name = "ema_rsi"
     display_name = "EMA + RSI"
+    candle_size_seconds = 60  # timeframe this strategy trades on
 
     def __init__(
         self,
@@ -69,12 +73,10 @@ class EmaRsiStrategy:
         self.rsi_put_band = rsi_put_band
 
     @property
-    def params_summary(self) -> str:
-        return f"EMA {self.fast_period}/{self.slow_period}, RSI {self.rsi_period}"
-
-    @property
     def min_candles(self) -> int:
-        return max(self.slow_period, self.rsi_period + 1) + 2
+        # Enough history for the indicators to warm up properly;
+        # the bot fetches exactly this many candles.
+        return max(100, self.slow_period + 2, self.rsi_period + 3)
 
     def signal(self, candles: Sequence[Candle]) -> Optional[Signal]:
         if len(candles) < self.min_candles:

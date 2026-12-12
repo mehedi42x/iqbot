@@ -1,7 +1,12 @@
 """Strategy interface: candles in, call/put/None signal out.
 
-Only strategies live in the strategy/ folder.  Everything else (config,
-client, orders, risk, trader, design) lives in main/.
+Architecture split (Mehedi's rule): the strategy generates the
+COMPLETE signal — every indicator and parameter lives inside the
+strategy/ folder and is never shown in the bot's card or config.
+The bot (main/) generates no signals; it only fetches the candles
+the strategy asks for, then validates, risk-checks, places, tracks
+and journals the order.  Everything else (config, client, orders,
+risk, trader, design) lives in main/.
 """
 from __future__ import annotations
 
@@ -44,12 +49,19 @@ class Signal:
 
 
 class Strategy(Protocol):
+    """What the bot needs from a strategy — nothing about indicators.
+
+    ``candle_size_seconds`` is the timeframe the strategy wants and
+    ``min_candles`` is how many candles it needs (including any
+    indicator warm-up, which only the strategy knows about).  The
+    bot fetches exactly that and hands the candles to ``signal()``.
+    """
+
     name: str
     display_name: str
-
-    @property
-    def params_summary(self) -> str:
-        ...
+    candle_size_seconds: int
+    min_candles: int
 
     def signal(self, candles: Sequence[Candle]) -> Optional[Signal]:
+        """Return Signal(direction, reason) or None for no trade."""
         ...

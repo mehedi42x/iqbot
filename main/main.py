@@ -116,9 +116,8 @@ def _account_card(config: Config,
     try:
         strategy = get_strategy(config.strategy)
         display = getattr(strategy, "display_name", config.strategy)
-        params = getattr(strategy, "params_summary", "")
-    except Exception as exc:
-        display, params = config.strategy, str(exc)
+    except Exception:
+        display = config.strategy
     return design.account_card(
         connected=snapshot.connected,
         connection_error=snapshot.error,
@@ -132,7 +131,6 @@ def _account_card(config: Config,
         user_balance_id=snapshot.user_balance_id,
         strategy_display=display,
         strategy_id=config.strategy,
-        strategy_params=params,
         asset=config.asset,
         trade_type=config.trade_type,
         amount=config.amount,

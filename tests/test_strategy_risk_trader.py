@@ -10,7 +10,7 @@ from main.orders import OpenTrade, TradeRequest
 from main.probe import ProbeRecorder
 from main import protocol
 from main.risk import RiskBlocked, RiskManager
-from strategy.base import Candle
+from strategy.base import Candle, Signal
 from strategy.ema_rsi import EmaRsiStrategy, ema, rsi
 from main.trader import TradeJournal, Trader
 
@@ -41,7 +41,7 @@ class IndicatorTests(unittest.TestCase):
         # Gentle uptrend with pullbacks keeps RSI in the call band.
         closes = []
         price = 100.0
-        for i in range(60):
+        for i in range(120):
             price += 0.25 if i % 3 else -0.3
             closes.append(price)
         signal = EmaRsiStrategy().signal(make_candles(closes))
@@ -51,7 +51,7 @@ class IndicatorTests(unittest.TestCase):
     def test_strategy_put_on_gentle_downtrend(self):
         closes = []
         price = 100.0
-        for i in range(60):
+        for i in range(120):
             price += -0.25 if i % 3 else 0.3
             closes.append(price)
         signal = EmaRsiStrategy().signal(make_candles(closes))
@@ -60,7 +60,7 @@ class IndicatorTests(unittest.TestCase):
 
     def test_strategy_none_on_flat_or_short(self):
         strategy = EmaRsiStrategy()
-        self.assertIsNone(strategy.signal(make_candles([100.0] * 60)))
+        self.assertIsNone(strategy.signal(make_candles([100.0] * 120)))
         self.assertIsNone(strategy.signal(make_candles([100.0, 101.0])))
 
 
@@ -137,6 +137,7 @@ class FakeBroker:
         self.open_count = 0
 
     def get_candles(self, asset, size_seconds, count):
+        self.candle_request = (size_seconds, count)
         return self.candles
 
     def place_order(self, request):
@@ -151,7 +152,7 @@ class FakeBroker:
 
 def uptrend_candles():
     closes, price = [], 100.0
-    for i in range(60):
+    for i in range(120):
         price += 0.25 if i % 3 else -0.3
         closes.append(price)
     return make_candles(closes)
@@ -224,13 +225,64 @@ class TraderTests(unittest.TestCase):
 
     def test_no_signal_no_trade(self):
         config = self.make_config()
-        broker = FakeBroker(make_candles([100.0] * 60))
+        broker = FakeBroker(make_candles([100.0] * 120))
         trader = Trader(
             config, broker, self.asset,
             journal=TradeJournal(self.journal_path),
             sleep_fn=lambda _s: None, log_fn=lambda _m: None,
         )
         self.assertEqual(trader.step(), "no signal")
+        self.assertEqual(broker.placed, [])
+
+
+    def test_trader_asks_strategy_for_candle_requirements(self):
+        class CustomStrategy:
+            name = "custom"
+            display_name = "Custom"
+            candle_size_seconds = 300
+            min_candles = 37
+
+            def signal(self, candles):
+                return Signal("call", "custom reason")
+
+        config = self.make_config()
+        broker = FakeBroker(make_candles([100.0] * 37))
+        trader = Trader(
+            config, broker, self.asset, strategy=CustomStrategy(),
+            journal=TradeJournal(self.journal_path),
+            sleep_fn=lambda _s: None, log_fn=lambda _m: None,
+        )
+        self.assertEqual(trader.candle_size_seconds, 300)
+        self.assertEqual(trader.candle_count, 37)
+        self.assertEqual(trader.step(), "placed trade-1")
+        self.assertEqual(broker.candle_request, (300, 37))
+        rows = [json.loads(l) for l in
+                self.journal_path.read_text().splitlines()]
+        self.assertEqual(rows[0]["reason"], "custom reason")
+
+    def test_trader_candle_overrides_and_invalid_direction(self):
+        class BadStrategy:
+            name = "bad"
+            display_name = "Bad"
+            candle_size_seconds = 300
+            min_candles = 37
+
+            def signal(self, candles):
+                return Signal("sideways", "nope")
+
+        config = self.make_config()
+        broker = FakeBroker(make_candles([100.0] * 50))
+        trader = Trader(
+            config, broker, self.asset, strategy=BadStrategy(),
+            journal=TradeJournal(self.journal_path),
+            candle_size_seconds=60, candle_count=10,
+            sleep_fn=lambda _s: None, log_fn=lambda _m: None,
+        )
+        # Explicit size override wins; count never drops below the
+        # strategy's declared minimum.
+        self.assertEqual(trader.candle_size_seconds, 60)
+        self.assertEqual(trader.candle_count, 37)
+        self.assertIn("invalid signal direction", trader.step())
         self.assertEqual(broker.placed, [])
 
 

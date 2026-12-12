@@ -25,7 +25,7 @@ def full_card(**overrides):
         account_mode="PRACTICE", balance=9990.58, currency="USD",
         other_mode="REAL", other_balance=0.0, user_balance_id=12345,
         strategy_display="EMA + RSI", strategy_id="ema_rsi",
-        strategy_params="EMA 9/21, RSI 14", asset="EURUSD",
+        asset="EURUSD",
         trade_type="digital", amount=1.0, duration_minutes=1,
         max_stake=5.0, max_open_trades=1,
         daily_loss_limit=10.0, max_trades_per_day=20,
@@ -42,13 +42,18 @@ class AccountCardTests(unittest.TestCase):
         for needle in (
             "ACCOUNT DETAILS", "● Connected", "me***@gmail.com",
             "PRACTICE", "safe demo", "$9,990.58", "REAL", "$0.00",
-            "12345", "EMA + RSI", "ema_rsi", "EMA 9/21, RSI 14",
+            "12345", "Strategy   : EMA + RSI (ema_rsi)",
             "EURUSD", "digital", "Per trade", "$1.00", "Expiry: 1 min",
             "LIVE ORDERS", "max stake $5.00", "Loss limit", "$10.00",
             "Trades/day", "max 20", "Cooldown", "60s",
             "Margin: disabled", "Kill switch: off",
         ):
             self.assertIn(needle, out)
+        # Strategy parameters are internal to the strategy: the
+        # bot's card must never show them.
+        self.assertNotIn("Params", out)
+        self.assertNotIn("EMA 9/21", out)
+        self.assertNotIn("RSI 14", out)
         self.assertNotIn("mehedi42x@gmail.com", out)  # masked
         self.assertNotIn("D" + "RY-RUN", out)  # legacy badge is gone
 
@@ -90,7 +95,11 @@ class StrategyConfigTests(unittest.TestCase):
         self.assertEqual(available_strategies(), ("ema_rsi",))
         strategy = get_strategy("ema_rsi")
         self.assertEqual(strategy.display_name, "EMA + RSI")
-        self.assertEqual(strategy.params_summary, "EMA 9/21, RSI 14")
+        # Protocol: strategy declares its candle needs; no parameter
+        # summary is exposed to the bot.
+        self.assertEqual(strategy.candle_size_seconds, 60)
+        self.assertGreaterEqual(strategy.min_candles, 23)
+        self.assertFalse(hasattr(strategy, "params_summary"))
 
     def test_trader_uses_configured_strategy(self):
         cfg = Config.from_env({}, env_file=None)
@@ -164,7 +173,9 @@ class MenuStartupTests(unittest.TestCase):
             self.assertLess(out.index("ACCOUNT DETAILS"),
                             out.index("MENU"))
             self.assertIn("$9,990.58", out)
-            self.assertIn("EMA + RSI", out)
+            self.assertIn("Strategy   : EMA + RSI (ema_rsi)", out)
+            self.assertNotIn("Params", out)
+            self.assertNotIn("EMA 9/21", out)
             self.assertIn("me***@gmail.com", out)
             self.assertNotIn("hunter2", out)
             self.assertNotIn("mehedi42x@gmail.com", out)

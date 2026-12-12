@@ -163,9 +163,8 @@ def account_card(*, connected: Optional[bool] = None,
                  other_balance: Optional[float] = None,
                  other_currency: str = "USD",
                  user_balance_id: Optional[object] = None,
-                 strategy_display: str = "EMA + RSI",
-                 strategy_id: str = "ema_rsi",
-                 strategy_params: str = "",
+                 strategy_display: str = "",
+                 strategy_id: str = "",
                  asset: str = "EURUSD",
                  trade_type: str = "turbo",
                  amount: float = 1.0,
@@ -212,12 +211,13 @@ def account_card(*, connected: Optional[bool] = None,
             f"{other_mode.upper():<11}: {_money(other_balance, other_currency)}")
     if user_balance_id is not None:
         rows.append(f"Balance ID : {user_balance_id}")
+    # Strategy name/id only: its internal parameters belong to the
+    # strategy and are never displayed by the bot.
+    strategy_label = strategy_display or strategy_id or "(none)"
+    if strategy_display and strategy_id:
+        strategy_label = f"{strategy_display} ({strategy_id})"
     rows += [
-        f"Strategy   : {strategy_display} ({strategy_id})",
-    ]
-    if strategy_params:
-        rows.append(f"Params     : {strategy_params}")
-    rows += [
+        f"Strategy   : {strategy_label}",
         f"Asset      : {asset}   Type: {trade_type}",
         f"Per trade  : ${amount:.2f}   Expiry: {duration_minutes} min",
         f"Mode       : {badge}",

@@ -46,12 +46,17 @@ Termux (Android) থেকে চালানোর জন্য হালকা
 - Margin: আলাদা ইন্টারফেস, `IQ_ENABLE_MARGIN=false` ডিফল্টে বন্ধ
 - রিস্ক গার্ড: max stake, max open trades, daily loss limit,
   max trades/day, duplicate-order block, kill-switch (`STOP` ফাইল)
-- স্ট্র্যাটেজি প্লাগইন: `IQ_STRATEGY` দিয়ে সিলেক্ট করা যায়
-  (শুরুতে `ema_rsi` = EMA crossover + RSI filter)
+- স্ট্র্যাটেজি প্লাগইন: `IQ_STRATEGY` দিয়ে শুধু নামে সিলেক্ট করা যায়
+  (শুরুতে `ema_rsi`)। **সম্পূর্ণ সিগন্যাল তৈরি করে স্ট্র্যাটেজি** —
+  সব ইন্ডিকেটর ও প্যারামিটার স্ট্র্যাটেজির ভেতরেই থাকে, বটে বা
+  কার্ডে দেখা যায় না। বট কোনো সিগন্যাল বানায় না; স্ট্র্যাটেজি
+  তৈরি সিগন্যাল (call/put + কারণ) দিলে বট সেটা যাচাই করে,
+  রিস্ক গার্ড মেনে অর্ডার প্লেস/ট্র্যাক করে, রেজাল্ট সংগ্রহ করে
 - `python bot.py` চালালেই সবার উপরে **ACCOUNT DETAILS কার্ড**:
   কানেকশন অবস্থা, মাস্ক করা ইমেইল, PRACTICE/REAL মোড, ব্যালেন্স
-  (অন্য মোডের ব্যালেন্সসহ), সিলেক্ট করা স্ট্র্যাটেজি ও প্যারামিটার,
-  অ্যাসেট, ট্রেড টাইপ, প্রতি ট্রেডের অ্যামাউন্ট, এক্সপায়ারি,
+  (অন্য মোডের ব্যালেন্সসহ), সিলেক্ট করা স্ট্র্যাটেজির নাম (শুধু নাম —
+  প্যারামিটার কার্ডে থাকে না), অ্যাসেট, ট্রেড টাইপ, প্রতি ট্রেডের
+  অ্যামাউন্ট, এক্সপায়ারি,
   LIVE ORDERS ব্যাজ, সব রিস্ক লিমিট, margin ও kill-switch অবস্থা।
   কার্ডের জন্য বট শুরুতে একবার লগইন করে শুধু ব্যালেন্স পড়ে
   ডিসকানেক্ট করে (কোনো অর্ডার যায় না); লগইন ব্যর্থ হলেও কার্ড
@@ -126,7 +131,7 @@ python bot.py auto --iterations 20
 - [ ] initialization রিপ্লাই থেকে asset catalog পার্স হচ্ছে
       (`python bot.py assets`-এ EURUSD-এর সঠিক ID/পেআউট)
 - [ ] balances রিপ্লাই থেকে PRACTICE `user_balance_id` ঠিকমতো বাছাই হচ্ছে
-- [ ] candle ডেটা আসছে, EMA/RSI সিগন্যাল তৈরি হচ্ছে (auto লুপ)
+- [ ] candle ডেটা আসছে, স্ট্র্যাটেজি সিগন্যাল তৈরি করছে (auto লুপ)
 - [ ] PRACTICE-এ $1 turbo অর্ডার accepted হচ্ছে, trade id ফিরছে
 - [ ] option-closed / position-changed ইভেন্টে রেজাল্ট + profit মিলছে
 - [ ] binary অর্ডার একইভাবে যাচাই
@@ -146,7 +151,7 @@ python bot.py auto --iterations 20
 | `IQ_REAL_CONFIRM` | — | REAL-এর দ্বিতীয় opt-in: `I_UNDERSTAND_REAL_MONEY` |
 | `IQ_ASSET` | `EURUSD` | যেকোনো পেয়ার, যেমন `GBPUSD`, `EURUSD-OTC` |
 | `IQ_TRADE_TYPE` | `turbo` | `turbo` / `binary` / `digital` / `margin` |
-| `IQ_STRATEGY` | `ema_rsi` | স্ট্র্যাটেজি আইডি (`strategy/` ফোল্ডার থেকে) |
+| `IQ_STRATEGY` | `ema_rsi` | স্ট্র্যাটেজি আইডি (`strategy/` ফোল্ডার থেকে; প্যারামিটার স্ট্র্যাটেজি ফাইলের ভেতরে, `.env`-এ নয়) |
 | `IQ_AMOUNT` | `1` | প্রতি ট্রেডের স্টেক |
 | `IQ_DURATION_MINUTES` | `1` | মেয়াদ (মিনিট) |
 | `IQ_MAX_STAKE` | `5` | স্টেকের সর্বোচ্চ সীমা |
@@ -177,10 +182,13 @@ python -m unittest discover -s tests -v
 iqbot/                  (repo root)
   bot.py                <- python bot.py চালালেই বট রান (মেনু + কমান্ড)
   setup.py              <- python setup.py চালালেই সব প্যাকেজ অটো ইনস্টল
-  strategy/             <- শুধু স্ট্র্যাটেজি থাকে এখানে
+  strategy/             <- শুধু স্ট্র্যাটেজি: সম্পূর্ণ সিগন্যাল তৈরি
+                         (ইন্ডিকেটর+প্যারামিটার ভেতরে, timeframe ও
+                         কয়টা candle লাগবে সেটাও স্ট্র্যাটেজি বলে)
     base.py             strategy interface (Candle / Signal)
-    ema_rsi.py          EMA + RSI স্টার্টার স্ট্র্যাটেজি
-  main/                 <- বাকি সব লজিক A-Z
+    ema_rsi.py          স্টার্টার স্ট্র্যাটেজি
+  main/                 <- বাকি সব লজিক A-Z (কানেকশন, কার্ড, রিস্ক,
+                         অর্ডার প্লেস/ট্র্যাক/রেজাল্ট, ডিজাইন)
     main.py             CLI + মেনু orchestration
     design.py           Termux টার্মিনাল ডিজাইন (banner/menu/status)
     config.py           .env/পরিবেশ থেকে কনফিগ + REAL গার্ড
@@ -196,5 +204,9 @@ iqbot/                  (repo root)
   README.md  .env.example  .gitignore  requirements.txt  termux-setup.sh
 ```
 
-নতুন স্ট্র্যাটেজি যোগ করতে `strategy/` ফোল্ডারে নতুন ফাইল বানাও;
-বাকি সব কাজ `main/` ফোল্ডারেই থাকবে।
+নতুন স্ট্র্যাটেজি যোগ করতে `strategy/` ফোল্ডারে নতুন ফাইল বানাও:
+স্ট্র্যাটেজি নিজের `candle_size_seconds` (timeframe) ও `min_candles`
+ঘোষণা করবে, বট ঠিক সেই candle এনে দেবে, আর স্ট্র্যাটেজি তৈরি
+`Signal(direction, reason)` বা `None` ফেরত দেবে। বাকি সব কাজ
+(কানেকশন, অ্যাকাউন্ট কার্ড, রিস্ক, অর্ডার, ডিজাইন) `main/` ফোল্ডারেই
+থাকবে — বট নিজে কোনো সিগন্যাল বানায় না।

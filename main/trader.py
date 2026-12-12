@@ -8,6 +8,12 @@ interface using the unverified protocol shapes from protocol.py.
 Orders are always live on the selected account: when a signal passes
 the risk checks the loop calls place_order on the broker (PRACTICE by
 default, REAL only behind the double guard in main/config.py).
+
+The bot generates NO signals.  The strategy (strategy/ folder) owns
+all signal logic and declares the candle timeframe/count it needs;
+this loop fetches those candles, receives a finished Signal, then
+validates the direction, applies risk guards, places/tracks the
+order and journals the strategy's reason.
 """
 from __future__ import annotations
 
@@ -252,8 +258,8 @@ class Trader:
         strategy: Optional[Strategy] = None,
         risk: Optional[RiskManager] = None,
         journal: Optional[TradeJournal] = None,
-        candle_size_seconds: int = 60,
-        candle_count: int = 100,
+        candle_size_seconds: Optional[int] = None,
+        candle_count: Optional[int] = None,
         sleep_fn: Callable[[float], None] = time.sleep,
         now_fn: Callable[[], float] = time.time,
         log_fn: Callable[[str], None] = print,
@@ -264,8 +270,10 @@ class Trader:
         self.strategy = strategy or get_strategy(config.strategy)
         self.risk = risk or RiskManager(config)
         self.journal = journal or TradeJournal()
-        self.candle_size_seconds = candle_size_seconds
-        self.candle_count = candle_count
+        # Explicit overrides only; by default the strategy decides
+        # the timeframe and how many candles it needs.
+        self._candle_size_override = candle_size_seconds
+        self._candle_count_override = candle_count
         self.sleep_fn = sleep_fn
         self.now_fn = now_fn
         self.log = log_fn
@@ -273,6 +281,19 @@ class Trader:
     @property
     def open_count(self) -> int:
         return int(getattr(self.broker, "open_count", 0))
+
+    @property
+    def candle_size_seconds(self) -> int:
+        if self._candle_size_override is not None:
+            return self._candle_size_override
+        return int(getattr(self.strategy, "candle_size_seconds", 60))
+
+    @property
+    def candle_count(self) -> int:
+        needed = int(getattr(self.strategy, "min_candles", 1))
+        if self._candle_count_override is not None:
+            return max(self._candle_count_override, needed)
+        return needed
 
     def collect_results(self) -> list[orders.OpenTrade]:
         finished = self.broker.poll_results()
@@ -309,12 +330,16 @@ class Trader:
         signal = self.strategy.signal(candles)
         if signal is None:
             return "no signal"
+        try:
+            direction = orders.validate_direction(signal.direction)
+        except Exception:
+            return f"invalid signal direction: {signal.direction!r}"
 
         request = TradeRequest(
             trade_type=self.config.trade_type,
             asset_symbol=self.asset.symbol,
             active_id=self.asset.active_id,
-            direction=signal.direction,
+            direction=direction,
             amount=self.config.amount,
             duration_minutes=self.config.duration_minutes,
             payout_percent=self.asset.payout_percent,
