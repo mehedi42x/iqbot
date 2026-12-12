@@ -448,6 +448,7 @@ class Trader:
             amount=self.config.amount,
             duration_minutes=self.config.duration_minutes,
             payout_percent=self.asset.payout_percent,
+            asset_price=candles[-1].close if candles else None,
         )
         try:
             self.risk.check(
@@ -462,6 +463,14 @@ class Trader:
             return f"blocked: {exc}"
 
         self.config.assert_trading_allowed()
+        # Maintain selected account/asset IDs through the order.
+        if request.user_balance_id is None:
+            request.user_balance_id = getattr(
+                self.broker, "user_balance_id", None)
+        self.log(f"order: mode={self.config.account_mode} "
+                 f"balance_id={request.user_balance_id} "
+                 f"active_id={request.active_id} "
+                 f"type={request.trade_type} amount=${request.amount:.2f}")
         trade_id = self.broker.place_order(request)
         self.risk.record_order(
             asset_symbol=request.asset_symbol,

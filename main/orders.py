@@ -41,20 +41,19 @@ def next_expiry(now_ts: float, duration_minutes: int,
 
 def expiry_for_duration(now_ts: float, duration_minutes: int,
                         trade_type: str = "blitz") -> int:
-    """Expiry rules per Mehedi (live trader, 2026-12-12):
+    """Expiry on the server minute grid (website-inspected).
 
-    - Blitz: a 1-minute trade can be taken at ANY time; expiry is
-      exactly now + duration (no minute ladder).
-    - Binary: expiry sits on the minute/15-minute ladder, and
-      purchasing for an expiry stops when 30s remain, so after
-      second :30 the next ladder expiry is used (trade then lasts
-      e.g. 1m30s for a nominal 1-minute binary).
+    Blitz/Binary expiries sit on whole-minute boundaries and
+    purchasing for an expiry stops when 30s remain.  So a nominal
+    1-minute Blitz taken at second :20 expires at the next boundary
+    (40s trade); taken at :40 it expires one boundary later
+    (~1m30s trade).  Arbitrary now+60 timestamps are rejected with
+    "Time for purchasing options is over" (live, 2026-12-12).
+    Longer binary durations use the 15-minute ladder.
     """
     if duration_minutes <= 0:
         raise OrderError("duration_minutes must be positive")
     now = int(now_ts)
-    if (trade_type or "").lower() in ("blitz", "turbo"):
-        return now + duration_minutes * 60
     if duration_minutes <= 5:
         floor_minute = now - (now % 60)
         if now % 60 > 30:
@@ -79,6 +78,7 @@ class TradeRequest:
     instrument_id: Optional[str] = None  # digital only, from strike list
     instrument_index: Optional[int] = None  # digital only, from strike list
     payout_percent: Optional[float] = None
+    asset_price: Optional[float] = None  # last price, for wire 'value'
 
     def __post_init__(self) -> None:
         self.trade_type = {"turbo": "blitz"}.get(
@@ -106,7 +106,6 @@ def build_open_option_payload(
     # the account is implied by the authenticated socket/profile.
     body: dict[str, Any] = {
         "price": float(request.amount),
-        "value": float(request.amount),
         "refund_value": 0,
         "active_id": int(request.active_id),
         "option_type_id": OPTION_TYPE_IDS[request.trade_type],
@@ -117,6 +116,10 @@ def build_open_option_payload(
         body["user_balance_id"] = int(request.user_balance_id)
     if request.payout_percent is not None:
         body["profit_percent"] = int(request.payout_percent)
+    if request.asset_price:
+        # Wire 'value' is the asset price with the decimal point
+        # removed (e.g. EURUSD 1.06875 -> 106875), not the amount.
+        body["value"] = int(str(request.asset_price).replace(".", ""))
     name, version = protocol.SERVICE_OPEN_OPTION
     return name, version, body
 

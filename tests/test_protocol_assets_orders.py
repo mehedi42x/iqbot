@@ -118,11 +118,14 @@ class AssetTests(unittest.TestCase):
 class OrderTests(unittest.TestCase):
     def test_expiry_ladder_alignment(self):
         base = 12 * 3600
-        # Blitz: any time, expiry exactly now + duration.
+        # Blitz expiry is on the minute grid; purchasing stops
+        # with 30s remaining (website-inspected, live rejection).
+        self.assertEqual(expiry_for_duration(base + 20, 1, "blitz"),
+                         base + 60)
         self.assertEqual(expiry_for_duration(base + 40, 1, "blitz"),
-                         base + 100)
+                         base + 120)
         self.assertEqual(expiry_for_duration(base + 57, 1, "blitz"),
-                         base + 117)
+                         base + 120)
         # Binary: ladder, purchasing stops with 30s remaining.
         self.assertEqual(expiry_for_duration(base + 20, 1, "binary"),
                          base + 60)
@@ -143,7 +146,7 @@ class OrderTests(unittest.TestCase):
             self.assertEqual(body["active_id"], 1)
             self.assertEqual(body["price"], 1.0)
             self.assertEqual(body["user_balance_id"], 99)
-            self.assertEqual(body["expired"], 3600 + 70 if trade_type == "blitz" else 3600 + 60)
+            self.assertEqual(body["expired"], 3600 + 60)
 
     def test_open_option_requires_ids(self):
         request = TradeRequest(
