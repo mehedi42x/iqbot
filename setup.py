@@ -109,7 +109,7 @@ def install_termux_packages(preview: bool = False) -> bool:
 
 def pip_install(args: list[str], preview: bool = False) -> bool:
     """pip install with an externally-managed-environment fallback."""
-    base = [sys.executable, "-m", "pip", "install", *args]
+    base = [sys.executable, "-m", "pip", "install", "-q", *args]
     if run(base, preview) == 0:
         return True
     if preview:

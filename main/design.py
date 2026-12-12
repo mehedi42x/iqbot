@@ -357,8 +357,7 @@ def live_trade_line(asset: str, direction: str, entry: float | None,
     winning = diff > 0 if direction == "call" else diff < 0
     arrow = "▲" if diff > 0 else "▼" if diff < 0 else "="
     state = "WINNING" if winning else "LOSING" if diff != 0 else "FLAT"
-    return (f"  ◉ LIVE {asset} {direction.upper()} entry={entry:.5f} "
-            f"now={current:.5f} {arrow} {state} · {seconds_left:.0f}s left")
+    return (f"◉ {asset} {arrow} {state} {seconds_left:.0f}s")
 
 
 def trade_box(asset: str, direction: str, trade_id: str,

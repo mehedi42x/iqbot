@@ -383,6 +383,8 @@ def interactive_menu(env_file: str = ".env", input_fn=input,
             continue
         command = _MENU[int(choice) - 1][1]
         _clear()
+        if config is not None:
+            print(_account_card(config, snapshot))
         if command is None:
             return 0
         if command == "settings":
