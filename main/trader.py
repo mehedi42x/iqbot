@@ -185,25 +185,34 @@ class ClientBroker:
     def ensure_result_subscriptions(self) -> None:
         """Subscribe to the streams results actually arrive on.
 
-        Website-inspected: portfolio.position-changed per
-        instrument_type + user_balance_id, portfolio.order-changed
-        per instrument_type.  Without these, results may never push.
+        Website-inspected frames: portfolio.position-changed v3.0
+        routingFilters {user_id, user_balance_id, instrument_type},
+        portfolio.order-changed v2.0 {user_id, instrument_type}.
+        Without user_id/version the server pushes nothing.
         """
         if getattr(self, "_result_subscribed", False):
             return
+        profile = getattr(self.client, "profile_msg", None) or {}
+        user_id = profile.get("user_id") or profile.get("id")
         self._result_subscribed = True
         try:
             for instrument in ("turbo-option", "binary-option",
                                "digital-option"):
                 filters: dict[str, Any] = {"instrument_type": instrument}
+                if user_id is not None:
+                    filters["user_id"] = user_id
                 if self.user_balance_id is not None:
                     filters["user_balance_id"] = self.user_balance_id
-                self.client.subscribe("portfolio.position-changed", filters)
+                self.client.subscribe("portfolio.position-changed",
+                                      filters, version="3.0")
             for instrument in ("turbo", "binary", "digital"):
-                self.client.subscribe(
-                    "portfolio.order-changed",
-                    {"instrument_type": instrument})
-            self.client.subscribe("internal-billing.balance-changed")
+                filters = {"instrument_type": instrument}
+                if user_id is not None:
+                    filters["user_id"] = user_id
+                self.client.subscribe("portfolio.order-changed",
+                                      filters, version="2.0")
+            self.client.subscribe("internal-billing.balance-changed",
+                                  {}, version="1.0")
         except Exception:
             self._result_subscribed = False
 
@@ -215,7 +224,7 @@ class ClientBroker:
         self.catalog = AssetCatalog(parse_catalog(event.body() or event.msg))
         return self.catalog
 
-    def fetch_balances(self, timeout: float = 10.0) -> list[dict[str, Any]]:
+    def fetch_balances(self, timeout: float = 10.0, force_fresh: bool = False) -> list[dict[str, Any]]:
         """Real balances, in researched order:
 
         1. Server-pushed "profile" event after ssid auth (balances[]).
@@ -228,7 +237,8 @@ class ClientBroker:
             self.client.wait_for_events(("profile",), timeout=timeout)
         except Exception:
             pass
-        balances = list(getattr(self.client, "pushed_balances", []) or [])
+        balances = [] if force_fresh else list(
+            getattr(self.client, "pushed_balances", []) or [])
         if not balances or select_balance(
                 balances, self.config.account_mode) is None:
             try:
@@ -279,8 +289,14 @@ class ClientBroker:
 
     def place_order(self, request: TradeRequest) -> str:
         self.config.assert_trading_allowed()
+        if not self.balances_info:
+            try:
+                self.fetch_balances()
+            except Exception:
+                pass
         if request.user_balance_id is None:
             request.user_balance_id = self.user_balance_id
+        self.ensure_result_subscriptions()
         name, version, body = orders.build_payload(
             request,
             now_ts=self.client.server_now(),
@@ -329,7 +345,7 @@ class ClientBroker:
                 for t in self.tracker.open_trades.values())
             if stale:
                 try:
-                    self.fetch_balances()
+                    self.fetch_balances(force_fresh=True)
                     selected = select_balance(
                         self.balances_info, self.config.account_mode)
                     balance_now = selected.amount if selected else None

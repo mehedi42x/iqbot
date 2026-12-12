@@ -103,12 +103,15 @@ def subscribe_frame(
     name: str,
     routing_filters: Optional[dict[str, Any]] = None,
     request_id: Optional[str] = None,
+    version: Optional[str] = None,
 ) -> dict[str, Any]:
     frame: dict[str, Any] = {
         "name": "subscribeMessage",
         "request_id": request_id or next_request_id(),
         "msg": {"name": name},
     }
+    if version:
+        frame["msg"]["version"] = version
     if routing_filters:
         frame["msg"]["params"] = {"routingFilters": routing_filters}
     return frame

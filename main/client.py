@@ -223,9 +223,11 @@ class IQClient:
         name: str,
         routing_filters: Optional[dict[str, Any]] = None,
         callback: Optional[EventCallback] = None,
+        version: Optional[str] = None,
     ) -> None:
-        frame = protocol.subscribe_frame(name, routing_filters)
-        self._subscriptions[name] = (frame, callback)
+        frame = protocol.subscribe_frame(name, routing_filters,
+                                         version=version)
+        self._subscriptions[name + str(routing_filters)] = (frame, callback)
         if self.ws is not None:
             self.send_frame(frame)
 
