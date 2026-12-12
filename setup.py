@@ -147,39 +147,40 @@ def install_python_packages(preview: bool = False) -> bool:
 
 
 def ensure_env_file(preview: bool = False) -> None:
-    if ENV_FILE.exists() and ENV_EXAMPLE.exists():
-        # Merge in any NEW keys from .env.example (e.g. IQ_STRATEGY)
-        # without touching existing values like email/password.
-        existing = ENV_FILE.read_text(encoding="utf-8")
-        have = {line.split("=", 1)[0].strip()
-                for line in existing.splitlines()
-                if "=" in line and not line.strip().startswith("#")}
-        missing = [line for line in
-                   ENV_EXAMPLE.read_text(encoding="utf-8").splitlines()
-                   if "=" in line and not line.strip().startswith("#")
-                   and line.split("=", 1)[0].strip() not in have]
-        if missing:
-            log(f".env exists - adding {len(missing)} new option(s): "
-                + ", ".join(m.split("=", 1)[0] for m in missing))
-            if not preview:
-                with ENV_FILE.open("a", encoding="utf-8") as fh:
-                    fh.write("\n# Added by setup.py (new options)\n")
-                    fh.write("\n".join(missing) + "\n")
-        else:
-            log(".env already exists and is up to date.")
-        return
+    """Sync .env with .env.example layout.
+
+    Keeps the user's values, adds new options, removes obsolete
+    lines, and rewrites everything aligned in sections.
+    """
     if not ENV_EXAMPLE.exists():
         log("WARNING: .env.example missing; cannot create .env.")
         return
-    log("Creating .env from .env.example ...")
+    template = ENV_EXAMPLE.read_text(encoding="utf-8").splitlines()
+    values = {}
+    if ENV_FILE.exists():
+        for line in ENV_FILE.read_text(encoding="utf-8").splitlines():
+            if "=" in line and not line.strip().startswith("#"):
+                key, value = line.split("=", 1)
+                values[key.strip()] = value.strip()
+    out = []
+    for line in template:
+        if "=" in line and not line.strip().startswith("#"):
+            key = line.split("=", 1)[0].strip()
+            out.append(f"{key}={values.get(key, line.split('=', 1)[1].strip())}")
+        else:
+            out.append(line)
+    text = "\n".join(out) + "\n"
+    if ENV_FILE.exists() and ENV_FILE.read_text(encoding="utf-8") == text:
+        log(".env already up to date.")
+        return
+    log(".env synced: values kept, new options added, old lines removed.")
     if preview:
         return
-    shutil.copyfile(ENV_EXAMPLE, ENV_FILE)
+    ENV_FILE.write_text(text, encoding="utf-8")
     try:
         os.chmod(ENV_FILE, 0o600)
     except OSError:
         pass
-    log("Edit .env and put your IQ_EMAIL / IQ_PASSWORD there (local only).")
 
 
 def ensure_dirs(preview: bool = False) -> None:
