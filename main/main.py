@@ -283,7 +283,7 @@ def cmd_backtest(args: argparse.Namespace) -> int:
         catalog = broker.fetch_catalog()
         asset = resolve_asset(catalog, config.asset, config.trade_type)
         strategy = get_strategy(config.strategy)
-        print(f"  {strategy.display_name} | {asset.symbol} "
+        print(f"  {strategy.display_name} | {asset.symbol.removesuffix('-OP')} "
               f"({config.trade_type}) | {days:g} days")
 
         def show(label):
