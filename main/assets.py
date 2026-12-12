@@ -35,7 +35,21 @@ class Asset:
     payout_percent: Optional[float] = None
     is_open: bool = False
     option_types: list[str] = field(default_factory=list)
+    # Active ID can differ per mode: {"blitz": 76, "binary": 76,
+    # "digital": 76} collected separately from each mode section.
+    mode_ids: dict[str, int] = field(default_factory=dict)
+    mode_payouts: dict[str, float] = field(default_factory=dict)
     raw_schedule: Any = None
+
+    def for_mode(self, mode: str) -> "Asset":
+        """Copy with the active_id/payout for the selected mode."""
+        import copy
+        asset = copy.copy(self)
+        if mode in self.mode_ids:
+            asset.active_id = self.mode_ids[mode]
+        if mode in self.mode_payouts:
+            asset.payout_percent = self.mode_payouts[mode]
+        return asset
 
     @property
     def normalized(self) -> str:
@@ -105,22 +119,33 @@ def parse_catalog(payload: Any) -> list[Asset]:
     Handles the common shapes: actives as dict keyed by id, as list, nested
     under binary/blitz/digital sections.  Duplicates merge option types.
     """
-    found: dict[tuple[int, str], Asset] = {}
+    found: dict[str, Asset] = {}
 
     def visit(node: Any, option_type: str = "") -> None:
         if isinstance(node, dict):
             section = option_type
-            for key in ("binary", "blitz", "digital"):
+            for key, mode in (("binary", "binary"), ("blitz", "blitz"),
+                              ("digital", "digital"),
+                              ("turbo", "blitz"),
+                              ("binary-option", "binary"),
+                              ("turbo-option", "blitz"),
+                              ("digital-option", "digital")):
                 if key in node and isinstance(node[key], (dict, list)):
-                    visit(node[key], key)
+                    visit(node[key], mode)
             if _looks_like_asset(node):
                 asset = _asset_from_node(node, section)
-                key = (asset.active_id, asset.symbol)
+                key = asset.normalized
+                if section:
+                    asset.mode_ids[section] = asset.active_id
+                    if asset.payout_percent is not None:
+                        asset.mode_payouts[section] = asset.payout_percent
                 if key in found:
                     existing = found[key]
                     for ot in asset.option_types:
                         if ot not in existing.option_types:
                             existing.option_types.append(ot)
+                    existing.mode_ids.update(asset.mode_ids)
+                    existing.mode_payouts.update(asset.mode_payouts)
                     if existing.payout_percent is None:
                         existing.payout_percent = asset.payout_percent
                     existing.is_open = existing.is_open or asset.is_open
@@ -144,17 +169,21 @@ class AssetCatalog:
     def __len__(self) -> int:
         return len(self.assets)
 
-    def lookup(self, symbol: str) -> Optional[Asset]:
+    def by_mode(self, mode: str) -> list[Asset]:
+        return [a.for_mode(mode) for a in self.assets
+                if mode in a.mode_ids or not a.mode_ids]
+
+    def lookup(self, symbol: str, mode: str = "") -> Optional[Asset]:
         wanted = normalize_symbol(symbol)
         for asset in self.assets:
             if asset.normalized == wanted:
-                return asset
+                return asset.for_mode(mode) if mode else asset
         # EURUSD requested but only EURUSD-OTC listed (or vice versa):
         # do NOT silently substitute - OTC is a different instrument.
         return None
 
-    def require(self, symbol: str) -> Asset:
-        asset = self.lookup(symbol)
+    def require(self, symbol: str, mode: str = "") -> Asset:
+        asset = self.lookup(symbol, mode)
         if asset is None:
             known = ", ".join(a.symbol for a in self.assets[:20]) or "(empty catalog)"
             raise KeyError(
@@ -168,11 +197,63 @@ class AssetCatalog:
     def save(self, path: str | Path = "data/assets.json") -> Path:
         target = Path(path)
         target.parent.mkdir(parents=True, exist_ok=True)
-        data = [asdict(a) for a in self.assets]
+        grouped = {mode: [{"symbol": a.symbol,
+                            "active_id": a.mode_ids.get(mode, a.active_id),
+                            "payout_percent": a.mode_payouts.get(
+                                mode, a.payout_percent),
+                            "is_open": a.is_open}
+                           for a in self.assets
+                           if mode in a.mode_ids or not a.mode_ids]
+                   for mode in ("blitz", "binary", "digital")}
+        data = {"modes": grouped,
+                "assets": [asdict(a) for a in self.assets]}
         target.write_text(json.dumps(data, indent=2), encoding="utf-8")
         return target
 
     @classmethod
     def load(cls, path: str | Path = "data/assets.json") -> "AssetCatalog":
         data = json.loads(Path(path).read_text(encoding="utf-8"))
-        return cls(Asset(**row) for row in data)
+        rows = data.get("assets", data) if isinstance(data, dict) else data
+        return cls(Asset(**row) for row in rows)
+
+
+ASSET_IDS_FILE = Path(__file__).with_name("asset_ids.json")
+
+
+def load_asset_ids_file(path: str | Path = ASSET_IDS_FILE) -> list[Asset]:
+    """Read the per-mode asset/active-id file (main/asset_ids.json)."""
+    try:
+        data = json.loads(Path(path).read_text(encoding="utf-8"))
+    except Exception:
+        return []
+    by_symbol: dict[str, Asset] = {}
+    for mode, rows in (data.get("modes") or {}).items():
+        for row in rows or []:
+            symbol = normalize_symbol(str(row.get("symbol") or ""))
+            if not symbol or not isinstance(row.get("active_id"), int):
+                continue
+            asset = by_symbol.setdefault(symbol, Asset(
+                active_id=row["active_id"], symbol=symbol))
+            asset.mode_ids[mode] = row["active_id"]
+            if mode not in asset.option_types:
+                asset.option_types.append(mode)
+            if isinstance(row.get("payout_percent"), (int, float)):
+                asset.mode_payouts[mode] = float(row["payout_percent"])
+    return list(by_symbol.values())
+
+
+def save_asset_ids_file(catalog: "AssetCatalog",
+                        path: str | Path = ASSET_IDS_FILE) -> Path:
+    """Write every collected asset/active-id, separated by mode."""
+    grouped = {mode: [{"symbol": a.symbol,
+                        "active_id": a.mode_ids.get(mode, a.active_id),
+                        "payout_percent": a.mode_payouts.get(
+                            mode, a.payout_percent),
+                        "is_open": a.is_open}
+                       for a in catalog.assets
+                       if mode in a.mode_ids or not a.mode_ids]
+               for mode in ("blitz", "binary", "digital")}
+    target = Path(path)
+    target.write_text(json.dumps({"modes": grouped}, indent=2),
+                      encoding="utf-8")
+    return target

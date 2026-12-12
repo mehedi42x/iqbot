@@ -194,11 +194,14 @@ def cmd_assets(args: argparse.Namespace) -> int:
         catalog = broker.fetch_catalog()
         path = catalog.save()
         print(design.success(f"{len(catalog)} assets cached to {path}"))
-        print(design.table(
-            ["SYMBOL", "ID", "PAYOUT", "STATE"],
-            [[a.symbol, a.active_id,
-              f"{a.payout_percent:.0f}%" if a.payout_percent else "?",
-              "open" if a.is_open else "closed"] for a in catalog.assets]))
+        for mode in ("blitz", "binary", "digital"):
+            rows = catalog.by_mode(mode)
+            print(design.section(f"{mode.upper()} ({len(rows)} assets)"))
+            print(design.table(
+                ["SYMBOL", "ACTIVE ID", "PAYOUT", "STATE"],
+                [[a.symbol, a.active_id,
+                  f"{a.payout_percent:.0f}%" if a.payout_percent else "?",
+                  "open" if a.is_open else "closed"] for a in rows]))
         return 0
     finally:
         client.close()
@@ -225,7 +228,7 @@ def cmd_trade(args: argparse.Namespace) -> int:
     try:
         catalog = broker.fetch_catalog()
         catalog.save()
-        asset = catalog.require(config.asset)
+        asset = catalog.require(config.asset, config.trade_type)
         if not asset.is_open:
             print(f"warning: {asset.symbol} looks closed in the catalog")
         request = TradeRequest(
@@ -254,7 +257,7 @@ def cmd_auto(args: argparse.Namespace) -> int:
     try:
         catalog = broker.fetch_catalog()
         catalog.save()
-        asset = catalog.require(config.asset)
+        asset = catalog.require(config.asset, config.trade_type)
         print(
             f"auto: asset={asset.symbol} id={asset.active_id} "
             f"type={config.trade_type} mode={config.account_mode} "

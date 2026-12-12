@@ -24,7 +24,8 @@ from pathlib import Path
 from typing import Any, Callable, Optional, Protocol, Sequence
 
 from . import design, orders, protocol
-from .assets import Asset, AssetCatalog, parse_catalog
+from .assets import (Asset, AssetCatalog, load_asset_ids_file,
+                     parse_catalog, save_asset_ids_file)
 from .client import ClientError, IQClient
 from .config import Config
 from .orders import OrderTracker, TradeRequest
@@ -221,7 +222,21 @@ class ClientBroker:
         event = self.client.request(
             name, version, {}, timeout=15.0,
             expect_names=("initialization-data", "result"))
-        self.catalog = AssetCatalog(parse_catalog(event.body() or event.msg))
+        live = parse_catalog(event.body() or event.msg)
+        # Collect from main/asset_ids.json too, live data wins.
+        merged = {a.normalized: a for a in load_asset_ids_file()}
+        for asset in live:
+            existing = merged.get(asset.normalized)
+            if existing is not None:
+                asset.mode_ids = {**existing.mode_ids, **asset.mode_ids}
+                asset.mode_payouts = {**existing.mode_payouts,
+                                      **asset.mode_payouts}
+            merged[asset.normalized] = asset
+        self.catalog = AssetCatalog(merged.values())
+        try:
+            save_asset_ids_file(self.catalog)
+        except Exception:
+            pass
         return self.catalog
 
     def fetch_balances(self, timeout: float = 10.0, force_fresh: bool = False) -> list[dict[str, Any]]:

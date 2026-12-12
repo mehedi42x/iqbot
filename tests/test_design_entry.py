@@ -106,7 +106,7 @@ class _FakeCatalog:
     def save(self):
         return "data/assets.json"
 
-    def require(self, symbol):
+    def require(self, symbol, mode=""):
         return Asset(active_id=1, symbol=symbol,
                      payout_percent=87.0, is_open=True)
 
