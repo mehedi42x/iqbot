@@ -1,0 +1,186 @@
+"""IQ Option WebSocket protocol framing.
+
+=====================================================================
+WARNING - UNVERIFIED PROTOCOL
+=====================================================================
+IQ Option has no public/official trading API.  The envelope shapes in
+this module follow the generally-known community-documented framing
+(ssid auth frame, sendMessage / subscribeMessage wrappers with
+request_id correlation, broadcast events).  They have NOT been verified
+against the live server for this codebase, because that needs the
+account owner's own login on his own device.
+
+Everything wire-shaped lives in THIS file on purpose: after the first
+``python bot.py probe`` run on Termux, any mismatch should be fixable
+here without touching the rest of the bot.
+=====================================================================
+"""
+from __future__ import annotations
+
+import itertools
+import json
+from dataclasses import dataclass, field
+from typing import Any, Optional
+
+# Broadcast event names we listen for (unverified, patch here if needed).
+EVENT_OPTION_OPENED = "option-opened"
+EVENT_OPTION_CLOSED = "option-closed"
+EVENT_OPTION_REJECTED = "option-rejected"
+EVENT_POSITION_CHANGED = "portfolio.position-changed"
+EVENT_BALANCE_CHANGED = "balance-changed"
+EVENT_CANDLE_GENERATED = "candle-generated"
+EVENT_DIGITAL_PRICE = "digital-option-client-price-generated"
+EVENT_TIME_SYNC = "timeSync"
+
+KNOWN_BROADCAST_EVENTS = {
+    EVENT_OPTION_OPENED,
+    EVENT_OPTION_CLOSED,
+    EVENT_OPTION_REJECTED,
+    EVENT_POSITION_CHANGED,
+    EVENT_BALANCE_CHANGED,
+    EVENT_CANDLE_GENERATED,
+    EVENT_DIGITAL_PRICE,
+    EVENT_TIME_SYNC,
+}
+
+# Microservice names/versions for requests (unverified, patch here).
+SERVICE_OPEN_OPTION = ("binary-options.open-option", "1.0")
+SERVICE_OPEN_OPTION_BLITZ = ("binary-options.open-option", "2.0")
+SERVICE_PLACE_DIGITAL = ("digital-options.place-digital-option", "3.0")
+SERVICE_GET_BALANCES = ("internal-billing.get-balances", "1.0")
+SERVICE_GET_POSITIONS = ("portfolio.get-positions", "4.0")
+SERVICE_GET_CANDLES = ("get-candles", "1.0")
+SERVICE_INITIALIZATION = ("get-initialization-data", "1.0")
+
+
+class ProtocolError(ValueError):
+    pass
+
+
+_request_counter = itertools.count(1)
+
+
+def next_request_id() -> str:
+    return str(next(_request_counter))
+
+
+def ssid_frame(ssid: str) -> dict[str, Any]:
+    """First frame after connecting: authenticate the socket with SSID."""
+    if not ssid:
+        raise ProtocolError("empty ssid")
+    return {"name": "ssid", "msg": ssid}
+
+
+def send_message_frame(
+    name: str,
+    version: str,
+    body: Optional[dict[str, Any]] = None,
+    request_id: Optional[str] = None,
+) -> dict[str, Any]:
+    """Request/response call wrapped in the sendMessage envelope."""
+    return {
+        "name": "sendMessage",
+        "request_id": request_id or next_request_id(),
+        "msg": {"name": name, "version": version, "body": body or {}},
+    }
+
+
+def subscribe_frame(
+    name: str,
+    routing_filters: Optional[dict[str, Any]] = None,
+    request_id: Optional[str] = None,
+) -> dict[str, Any]:
+    frame: dict[str, Any] = {
+        "name": "subscribeMessage",
+        "request_id": request_id or next_request_id(),
+        "msg": {"name": name},
+    }
+    if routing_filters:
+        frame["msg"]["routingFilters"] = routing_filters
+    return frame
+
+
+def unsubscribe_frame(
+    name: str,
+    routing_filters: Optional[dict[str, Any]] = None,
+    request_id: Optional[str] = None,
+) -> dict[str, Any]:
+    frame: dict[str, Any] = {
+        "name": "unsubscribeMessage",
+        "request_id": request_id or next_request_id(),
+        "msg": {"name": name},
+    }
+    if routing_filters:
+        frame["msg"]["routingFilters"] = routing_filters
+    return frame
+
+
+def encode(frame: dict[str, Any]) -> str:
+    return json.dumps(frame, separators=(",", ":"))
+
+
+@dataclass
+class Event:
+    """A parsed inbound frame."""
+
+    name: str
+    msg: Any = None
+    request_id: Optional[str] = None
+    raw: dict[str, Any] = field(default_factory=dict)
+
+    @property
+    def is_broadcast(self) -> bool:
+        return self.name in KNOWN_BROADCAST_EVENTS
+
+    @property
+    def is_time_sync(self) -> bool:
+        return self.name == EVENT_TIME_SYNC
+
+    def body(self) -> dict[str, Any]:
+        """Best-effort payload dict, whatever nesting the server used."""
+        if isinstance(self.msg, dict):
+            inner = self.msg.get("body")
+            if isinstance(inner, dict):
+                return inner
+            return self.msg
+        return {}
+
+
+def parse_frame(text: str | bytes | dict[str, Any]) -> Event:
+    if isinstance(text, (bytes, bytearray)):
+        text = text.decode("utf-8", errors="replace")
+    if isinstance(text, str):
+        try:
+            data = json.loads(text)
+        except json.JSONDecodeError as exc:
+            raise ProtocolError(f"non-JSON frame: {text[:80]!r}") from exc
+    else:
+        data = text
+    if not isinstance(data, dict):
+        raise ProtocolError(f"frame is not an object: {type(data).__name__}")
+    name = str(data.get("name") or "")
+    request_id = data.get("request_id")
+    if request_id is None and isinstance(data.get("msg"), dict):
+        request_id = data["msg"].get("request_id")
+    return Event(
+        name=name,
+        msg=data.get("msg"),
+        request_id=str(request_id) if request_id is not None else None,
+        raw=data,
+    )
+
+
+def extract_server_time(event: Event) -> Optional[float]:
+    """timeSync frames carry server time in ms or s (unverified)."""
+    candidates = [event.msg, event.raw.get("msg"), event.raw]
+    for candidate in candidates:
+        if isinstance(candidate, (int, float)):
+            value = float(candidate)
+            return value / 1000.0 if value > 1e11 else value
+        if isinstance(candidate, dict):
+            for key in ("time", "timestamp", "server_time", "serverTime"):
+                value = candidate.get(key)
+                if isinstance(value, (int, float)):
+                    value = float(value)
+                    return value / 1000.0 if value > 1e11 else value
+    return None

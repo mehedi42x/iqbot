@@ -1,0 +1,16 @@
+# Secrets - NEVER commit these (this repo may be public!)
+.env
+*.env
+!.env.example
+
+# Runtime data and logs
+logs/
+data/
+STOP
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
