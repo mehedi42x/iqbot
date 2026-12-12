@@ -183,6 +183,42 @@ def ensure_env_file(preview: bool = False) -> None:
         pass
 
 
+def prompt_credentials() -> None:
+    """Ask email/password if missing/default, fill .env automatically."""
+    if not sys.stdin.isatty() or not ENV_FILE.exists():
+        return
+    text = ENV_FILE.read_text(encoding="utf-8")
+    values = {}
+    for line in text.splitlines():
+        if "=" in line and not line.strip().startswith("#"):
+            k, v = line.split("=", 1)
+            values[k.strip()] = v.strip()
+    email = values.get("IQ_EMAIL", "")
+    password = values.get("IQ_PASSWORD", "")
+    if email and email != "you@example.com" and password \
+            and password != "your-password":
+        return
+    import getpass
+    print("\n  ── Account Details ──")
+    if not email or email == "you@example.com":
+        email = input("  Email: ").strip()
+    if not password or password == "your-password":
+        password = getpass.getpass("  Password: ")
+    lines = []
+    for line in text.splitlines():
+        if line.startswith("IQ_EMAIL="):
+            line = f"IQ_EMAIL={email}"
+        elif line.startswith("IQ_PASSWORD="):
+            line = f"IQ_PASSWORD={password}"
+        lines.append(line)
+    ENV_FILE.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    try:
+        os.chmod(ENV_FILE, 0o600)
+    except OSError:
+        pass
+    log("Email/password saved to .env ✓")
+
+
 def ensure_dirs(preview: bool = False) -> None:
     for name in ("logs", "data"):
         folder = ROOT / name
@@ -253,6 +289,8 @@ def main(argv: list[str] | None = None) -> int:
     if not args.skip_pip:
         success = install_python_packages(args.preview) and success
     ensure_env_file(args.preview)
+    if not args.preview:
+        prompt_credentials()
     ensure_dirs(args.preview)
 
     if args.preview:
@@ -266,10 +304,7 @@ def main(argv: list[str] | None = None) -> int:
     if success:
         log("Setup complete!")
         log("Next steps:")
-        log("  1. nano .env        (put IQ_EMAIL / IQ_PASSWORD, PRACTICE)")
-        log("  2. python bot.py doctor")
-        log("  3. python bot.py probe --seconds 60")
-        log("  4. python bot.py    (interactive menu)")
+        log("  python bot.py")
     else:
         log("Setup finished with problems - see messages above.")
         log("Fix the errors and run: python setup.py")
