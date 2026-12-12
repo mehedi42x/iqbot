@@ -62,34 +62,66 @@ class IQClient:
         self._receiver: Optional[threading.Thread] = None
         self._closed = threading.Event()
 
+    # Known login endpoints, tried in order when one answers 404/405.
+    # The unofficial protocol moves: /api/v2/login answered 404 in the
+    # first live Termux run (2026-12-12), while community clients use
+    # /api/login/v2 with an {"identifier", "password"} payload.
+    LOGIN_FALLBACK_URLS = (
+        "https://iqoption.com/api/login/v2",
+        "https://iqoption.com/api/login",
+        "https://auth.iqoption.com/api/v2/login",
+        "https://iqoption.com/api/v2/login",
+    )
+
     # -- login ---------------------------------------------------------
     def login(self) -> str:
-        """POST credentials, extract SSID. Never logs either secret."""
+        """POST credentials, extract SSID. Never logs either secret.
+
+        Tries the configured URL first, then known fallbacks, but only
+        moves on when the endpoint itself is missing (404/405).  An
+        auth rejection (400/401/403) stops immediately so repeated
+        attempts cannot lock the account.
+        """
         self.config.require_credentials()
         headers = {
             "Content-Type": "application/json",
+            "Accept": "application/json",
             "Origin": self.config.origin,
+            "Referer": self.config.origin + "/en/login",
             "User-Agent": self.config.user_agent,
         }
-        response = self._http_post(
-            self.config.login_url,
-            {"email": self.config.email, "password": self.config.password},
-            headers,
-            self.config.request_timeout,
-        )
-        status = getattr(response, "status_code", None)
-        ssid = self._extract_ssid(response)
-        if not ssid:
-            detail = ""
-            try:
-                detail = redact_text(str(response.text))[:200]
-            except Exception:
-                pass
-            raise ClientError(
-                f"login failed (HTTP {status}); no SSID in response. {detail}"
+        body = {
+            "identifier": self.config.email,
+            "password": self.config.password,
+        }
+        urls = []
+        for url in (self.config.login_url, *self.LOGIN_FALLBACK_URLS):
+            if url and url not in urls:
+                urls.append(url)
+        last_status = None
+        last_detail = ""
+        for url in urls:
+            response = self._http_post(
+                url, body, headers, self.config.request_timeout
             )
-        self.ssid = ssid
-        return ssid
+            status = getattr(response, "status_code", None)
+            ssid = self._extract_ssid(response)
+            if ssid:
+                self.ssid = ssid
+                return ssid
+            last_status = status
+            try:
+                last_detail = redact_text(str(response.text))[:200]
+            except Exception:
+                last_detail = ""
+            if status not in (404, 405):
+                break
+        raise ClientError(
+            f"login failed (HTTP {last_status}); no SSID in response. "
+            f"{last_detail} Check IQ_EMAIL/IQ_PASSWORD in .env, and "
+            "whether the account needs 2FA/email verification in the "
+            "browser first."
+        )
 
     @staticmethod
     def _extract_ssid(response: Any) -> Optional[str]:

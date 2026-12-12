@@ -302,6 +302,58 @@ class ClientTests(unittest.TestCase):
         self.assertNotIn("fake-ssid-value", str(client.debug_state()))
 
 
+    def test_login_falls_back_on_404_with_identifier_payload(self):
+        config = Config.from_env(
+            {"IQ_EMAIL": "a@b.c", "IQ_PASSWORD": "hunter2",
+             "IQ_LOGIN_URL": "https://iqoption.com/api/v2/login"},
+            env_file=None,
+        )
+        calls = []
+
+        class NotFound:
+            status_code = 404
+            text = "404 page not found"
+            cookies = {}
+            headers = {}
+            def json(self):
+                raise ValueError("not json")
+
+        def http_post(url, body, headers, timeout):
+            calls.append((url, body))
+            if len(calls) == 1:
+                return NotFound()
+            return FakeResponse()
+
+        client = IQClient(config, http_post=http_post)
+        self.assertEqual(client.login(), "fake-ssid-value")
+        self.assertEqual(calls[0][0], "https://iqoption.com/api/v2/login")
+        self.assertEqual(calls[1][0], "https://iqoption.com/api/login/v2")
+        self.assertEqual(calls[1][1]["identifier"], "a@b.c")
+
+    def test_login_stops_on_auth_rejection(self):
+        config = Config.from_env(
+            {"IQ_EMAIL": "a@b.c", "IQ_PASSWORD": "wrong"}, env_file=None
+        )
+        calls = []
+
+        class Rejected:
+            status_code = 401
+            text = "invalid credentials"
+            cookies = {}
+            headers = {}
+            def json(self):
+                return {"message": "invalid credentials"}
+
+        def http_post(url, body, headers, timeout):
+            calls.append(url)
+            return Rejected()
+
+        client = IQClient(config, http_post=http_post)
+        with self.assertRaises(Exception):
+            client.login()
+        self.assertEqual(len(calls), 1)  # no retry storm / lockout risk
+
+
 class ProbeTests(unittest.TestCase):
     def test_probe_recorder_redacts(self):
         with tempfile.TemporaryDirectory() as tmp:

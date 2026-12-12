@@ -88,7 +88,7 @@ class Config:
     duplicate_window_seconds: int = 30
     # Endpoints are configurable because the unofficial protocol can move.
     # Defaults are the generally-known public endpoints; UNVERIFIED live.
-    login_url: str = "https://iqoption.com/api/v2/login"
+    login_url: str = "https://iqoption.com/api/login/v2"
     websocket_url: str = "wss://iqoption.com/echo/websocket"
     origin: str = "https://iqoption.com"
     user_agent: str = (

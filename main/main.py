@@ -20,7 +20,7 @@ from typing import Optional, Sequence
 
 from . import design, orders
 from .assets import AssetCatalog
-from .client import IQClient
+from .client import ClientError, IQClient
 from .config import Config, ConfigError
 from .orders import TradeRequest
 from .probe import run_probe
@@ -292,7 +292,7 @@ def interactive_menu(env_file: str = ".env", input_fn=input) -> int:
             args.live_order = False  # menu trade is dry-run preview only
         try:
             _COMMANDS[command](args)
-        except (ConfigError, orders.OrderError, KeyError) as exc:
+        except (ConfigError, ClientError, orders.OrderError, KeyError) as exc:
             print(design.error(str(exc)))
         except KeyboardInterrupt:
             print(design.warning("stopped by user"))
@@ -309,7 +309,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         return 0
     try:
         return _COMMANDS[args.command](args)
-    except (ConfigError, orders.OrderError, KeyError) as exc:
+    except (ConfigError, ClientError, orders.OrderError, KeyError) as exc:
         print(design.error(str(exc)), file=sys.stderr)
         return 2
     except KeyboardInterrupt:
