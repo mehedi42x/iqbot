@@ -414,3 +414,24 @@ def trade_line(time_text: str, asset: str, direction: str,
         amount = f"{color}{amount}{RESET}"
     bal = f" | ${balance:,.2f}" if balance is not None else ""
     return f"{time_text} | {asset} {arrow} | {amount}{bal}"
+
+
+def animate_banner() -> None:
+    """Animated opening banner (rich if available, ANSI fallback)."""
+    if not colors_enabled():
+        print(banner())
+        return
+    try:
+        import time as _time
+        from rich.console import Console
+        from rich.panel import Panel
+        from rich.text import Text
+        console = Console()
+        frames = ["IQBOT", "◆ IQBOT ◆", "◆◆ IQBOT ◆◆"]
+        for frame in frames:
+            console.print(Panel(Text(frame, justify="center",
+                                     style="bold cyan"),
+                                border_style="cyan"))
+            _time.sleep(0.15)
+    except Exception:
+        print(banner())

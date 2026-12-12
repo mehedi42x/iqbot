@@ -17,29 +17,9 @@ class ConfigTests(unittest.TestCase):
         self.assertNotIn("d" + "ry_run", cfg.safe_summary())
         cfg.assert_trading_allowed()  # PRACTICE order allowed
 
-    def test_real_refused_without_both_opt_ins(self):
-        base = {"IQ_ACCOUNT_MODE": "REAL"}
-        with self.assertRaises(ConfigError):
-            Config.from_env(base, env_file=None).assert_trading_allowed()
-        with self.assertRaises(ConfigError):
-            Config.from_env(
-                {**base, "IQ_ALLOW_REAL": "true"}, env_file=None
-            ).assert_trading_allowed()
-        with self.assertRaises(ConfigError):
-            Config.from_env(
-                {**base, "IQ_REAL_CONFIRM": REAL_CONFIRM_PHRASE}, env_file=None
-            ).assert_trading_allowed()
-
-    def test_real_allowed_only_with_both_opt_ins(self):
-        cfg = Config.from_env(
-            {
-                "IQ_ACCOUNT_MODE": "REAL",
-                "IQ_ALLOW_REAL": "true",
-                "IQ_REAL_CONFIRM": REAL_CONFIRM_PHRASE,
-            },
-            env_file=None,
-        )
-        cfg.assert_trading_allowed()  # must not raise
+    def test_real_allowed_by_account_type_only(self):
+        cfg = Config.from_env({"IQ_ACCOUNT_MODE": "REAL"}, env_file=None)
+        cfg.assert_trading_allowed()  # account type alone decides
 
     def test_legacy_simulation_toggle_in_old_env_is_ignored(self):
         # An old .env may still carry the removed toggle; it must not
@@ -49,8 +29,7 @@ class ConfigTests(unittest.TestCase):
             {"IQ_ACCOUNT_MODE": "REAL", legacy_key: "true"}, env_file=None
         )
         self.assertFalse(hasattr(cfg, "d" + "ry_run"))
-        with self.assertRaises(ConfigError):
-            cfg.assert_trading_allowed()
+        cfg.assert_trading_allowed()  # REAL by account type only
 
     def test_amount_above_max_stake_rejected(self):
         with self.assertRaises(ConfigError):

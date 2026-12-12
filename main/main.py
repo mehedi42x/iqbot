@@ -152,7 +152,7 @@ def _account_card(config: Config,
 
 def cmd_doctor(args: argparse.Namespace) -> int:
     config = _load_config(args)
-    print(design.banner())
+    design.animate_banner()
     print(_account_card(config, AccountSnapshot(
         error="not fetched - doctor is offline, run python bot.py")))
     print(json.dumps(config.safe_summary(), indent=2))
@@ -352,7 +352,7 @@ def interactive_menu(env_file: str = ".env", input_fn=input,
     snapshot: Optional[AccountSnapshot] = None
     refresh = True  # fetch once at startup, then only after actions
     while True:
-        print(design.banner())
+        design.animate_banner()
         config: Optional[Config] = None
         try:
             config = Config.from_env(env_file=env_file)
@@ -405,7 +405,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     if not args.command:
         if sys.stdin.isatty() and sys.stdout.isatty():
             return interactive_menu(env_file=args.env_file)
-        print(design.banner())
+        design.animate_banner()
         try:
             config = Config.from_env(env_file=args.env_file)
             print(_account_card(config, AccountSnapshot(

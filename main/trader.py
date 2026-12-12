@@ -490,6 +490,8 @@ class Trader:
         self.sleep_fn = sleep_fn
         self.now_fn = now_fn
         self.log = log_fn
+        self.current_amount = config.amount
+        self.martingale_step = 0
 
     @property
     def open_count(self) -> int:
@@ -532,6 +534,21 @@ class Trader:
         for trade in finished:
             profit = trade.profit or 0.0
             self.risk.record_result(profit, now_ts=self.now_fn())
+            if self.config.martingale:
+                if profit < 0:
+                    self.martingale_step += 1
+                    if (self.config.martingale_max_steps
+                            and self.martingale_step
+                            > self.config.martingale_max_steps):
+                        self.martingale_step = 0
+                        self.current_amount = self.config.amount
+                    else:
+                        self.current_amount = round(
+                            self.current_amount
+                            * self.config.martingale_multiplier, 2)
+                elif profit > 0:
+                    self.martingale_step = 0
+                    self.current_amount = self.config.amount
             self.journal.append(
                 JournalEntry(
                     time=self.now_fn(),
@@ -582,7 +599,7 @@ class Trader:
             asset_symbol=self.asset.symbol,
             active_id=self.asset.active_id,
             direction=direction,
-            amount=self.config.amount,
+            amount=self.current_amount,
             duration_minutes=self.config.duration_minutes,
             payout_percent=self.asset.payout_percent,
             asset_price=candles[-1].close if candles else None,

@@ -183,19 +183,6 @@ class TestLiveOrderCommands(unittest.TestCase):
         self.assertEqual(seen["iterations"], 1)
         self.assertIn("orders=LIVE", buf.getvalue())
 
-    def test_real_trade_and_auto_blocked_without_guards(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            env_file = Path(tmp) / ".env"
-            env_file.write_text("IQ_ACCOUNT_MODE=REAL\n",
-                                encoding="utf-8")
-            with mock.patch.object(
-                    main_mod, "_connected_broker") as connect:
-                with self.assertRaises(ConfigError):
-                    cmd_trade(_trade_args(str(env_file)))
-                with self.assertRaises(ConfigError):
-                    cmd_auto(_auto_args(str(env_file)))
-            connect.assert_not_called()  # blocked before any login
-
     def test_parser_has_no_simulation_flags(self):
         parser = build_parser()
         args = parser.parse_args(["trade", "--direction", "call"])

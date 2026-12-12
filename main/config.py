@@ -85,6 +85,11 @@ class Config:
     max_trades_per_day: int = 20
     cooldown_seconds: int = 60
     enable_margin: bool = False
+    smart_mode: bool = False
+    daily_profit_target: float = 0.0
+    martingale: bool = False
+    martingale_multiplier: float = 2.0
+    martingale_max_steps: int = 0  # 0/empty = unlimited
     kill_switch_file: str = "STOP"
     duplicate_window_seconds: int = 30
     # Endpoints are configurable because the unofficial protocol can move.
@@ -132,6 +137,11 @@ class Config:
             max_trades_per_day=_as_int(get("IQ_MAX_TRADES_PER_DAY"), 20),
             cooldown_seconds=_as_int(get("IQ_COOLDOWN_SECONDS"), 60),
             enable_margin=_as_bool(get("IQ_ENABLE_MARGIN"), False),
+            smart_mode=_as_bool(get("IQ_SMART_MODE"), False),
+            daily_profit_target=_as_float(get("IQ_DAILY_PROFIT_TARGET"), 0.0),
+            martingale=_as_bool(get("IQ_MARTINGALE"), False),
+            martingale_multiplier=_as_float(get("IQ_MARTINGALE_MULTIPLIER"), 2.0),
+            martingale_max_steps=_as_int(get("IQ_MARTINGALE_MAX_STEPS"), 0),
             kill_switch_file=get("IQ_KILL_SWITCH_FILE") or "STOP",
             duplicate_window_seconds=_as_int(get("IQ_DUPLICATE_WINDOW_SECONDS"), 30),
             login_url=get("IQ_LOGIN_URL") or cls.login_url,
@@ -182,21 +192,9 @@ class Config:
         """Hard guard checked before any order is sent.
 
         Orders are always live on the selected account.  PRACTICE
-        (demo money) is allowed; REAL needs BOTH opt-ins, anything
-        else refuses to trade.
+        (demo money) is allowed; Account type alone decides: PRACTICE or REAL.
         """
         self.validate()
-        if self.is_real:
-            if not self.allow_real:
-                raise ConfigError(
-                    "REAL account trading refused: set IQ_ALLOW_REAL=true "
-                    "only if you truly intend to risk real money."
-                )
-            if self.real_confirm != REAL_CONFIRM_PHRASE:
-                raise ConfigError(
-                    "REAL account trading refused: set "
-                    f"IQ_REAL_CONFIRM={REAL_CONFIRM_PHRASE} to confirm."
-                )
         if self.trade_type == "margin" and not self.enable_margin:
             raise ConfigError(
                 "Margin trading is disabled (unverified flow). "

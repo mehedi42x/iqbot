@@ -69,6 +69,7 @@ class RiskTests(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.config = Config.from_env(
             {
+                "IQ_SMART_MODE": "true",
                 "IQ_MAX_STAKE": "5",
                 "IQ_MAX_OPEN_TRADES": "1",
                 "IQ_DAILY_LOSS_LIMIT": "10",
