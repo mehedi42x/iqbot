@@ -743,7 +743,7 @@ class Trader:
             if status.startswith("stopped:"):
                 return status
             if status == "waiting-result":
-                self.sleep_fn(1)  # live update every second
+                self.sleep_fn(0.5)  # live dots animate every half second
                 continue
             if max_iterations is not None and iteration >= max_iterations:
                 break

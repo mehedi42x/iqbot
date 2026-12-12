@@ -6,11 +6,13 @@ Registry: ``IQ_STRATEGY`` in .env selects a strategy by id
 """
 from .base import Candle, Signal, Strategy
 from .demo import DemoStrategy
+from .ema_minmax import EmaMinMaxStrategy
 from .ema_rsi import EmaRsiStrategy, ema, rsi
 
 _REGISTRY = {
     EmaRsiStrategy.name: EmaRsiStrategy,
     DemoStrategy.name: DemoStrategy,
+    EmaMinMaxStrategy.name: EmaMinMaxStrategy,
 }
 
 
@@ -39,6 +41,7 @@ def get_strategy(name: str) -> Strategy:
 
 __all__ = [
     "Candle", "Signal", "Strategy", "EmaRsiStrategy", "DemoStrategy",
+    "EmaMinMaxStrategy",
     "ema", "rsi",
     "UnknownStrategyError", "available_strategies", "get_strategy",
 ]
