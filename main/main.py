@@ -273,6 +273,7 @@ def cmd_backtest(args: argparse.Namespace) -> int:
     from strategy import get_strategy
     from .backtest import run_backtest
     config = _load_config(args)
+    print(design.paint("  Backtest", design.BOLD, design.CYAN))
     days = getattr(args, "days", None)
     if not days:
         raw = input("  কত দিনের backtest? (days, e.g. 7): ").strip()
@@ -282,7 +283,6 @@ def cmd_backtest(args: argparse.Namespace) -> int:
         catalog = broker.fetch_catalog()
         asset = catalog.require(config.asset, config.trade_type)
         strategy = get_strategy(config.strategy)
-        print(design.paint("  Backtest", design.BOLD, design.CYAN))
         print(f"  {strategy.display_name} | {asset.symbol} "
               f"({config.trade_type}) | {days:g} days")
 
