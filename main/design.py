@@ -359,7 +359,9 @@ def live_trade_line(asset: str, direction: str, entry: float | None,
         diff = current - entry
         winning = diff > 0 if direction == "call" else diff < 0
         state = "WINNING" if winning else "LOSING" if diff != 0 else "FLAT"
-        state = f"{state} {seconds_left:.0f}s"
+        import time as _t
+        dots = "." * (int(_t.time()) % 3 + 1)
+        state = f"{state}{dots}"
     if colors_enabled():
         acolor = GREEN if direction == "call" else RED
         scolor = GREEN if state.startswith("WINNING") else \
