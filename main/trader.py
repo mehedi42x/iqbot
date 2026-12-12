@@ -39,6 +39,34 @@ class Broker(Protocol):
     def get_candles(self, asset: Asset, size_seconds: int, count: int) -> list[Candle]:
         ...
 
+    def get_candles_range(self, asset: Asset, size_seconds: int,
+                          days: float) -> list[Candle]:
+        """Download historical candles for backtest, chunk by chunk."""
+        import time as _time
+        total = int(days * 86400 / size_seconds)
+        end = int(self.client.server_now())
+        rows: dict[float, Candle] = {}
+        while len(rows) < total:
+            name, version = protocol.SERVICE_GET_CANDLES
+            body = {"active_id": asset.active_id, "size": size_seconds,
+                    "count": min(1000, total - len(rows) + 10), "to": end}
+            event = self.client.request(name, version, body,
+                                        expect_names=("candles", "result"))
+            payload = event.body()
+            batch = [Candle.from_payload(r) for r in
+                     (payload.get("candles") or payload.get("result") or [])
+                     if isinstance(r, dict)]
+            if not batch:
+                break
+            for candle in batch:
+                rows[candle.timestamp] = candle
+            oldest = min(c.timestamp for c in batch)
+            if oldest >= end:
+                break
+            end = int(oldest) - 1
+            _time.sleep(0.3)
+        return sorted(rows.values(), key=lambda c: c.timestamp)[-total:]
+
     def place_order(self, request: TradeRequest) -> str:
         """Place the order, return the broker trade id."""
         ...
@@ -320,6 +348,34 @@ class ClientBroker:
         rows = payload.get("candles") or payload.get("result") or []
         candles = [Candle.from_payload(r) for r in rows if isinstance(r, dict)]
         return sorted(candles, key=lambda c: c.timestamp)
+
+    def get_candles_range(self, asset: Asset, size_seconds: int,
+                          days: float) -> list[Candle]:
+        """Download historical candles for backtest, chunk by chunk."""
+        import time as _time
+        total = int(days * 86400 / size_seconds)
+        end = int(self.client.server_now())
+        rows: dict[float, Candle] = {}
+        while len(rows) < total:
+            name, version = protocol.SERVICE_GET_CANDLES
+            body = {"active_id": asset.active_id, "size": size_seconds,
+                    "count": min(1000, total - len(rows) + 10), "to": end}
+            event = self.client.request(name, version, body,
+                                        expect_names=("candles", "result"))
+            payload = event.body()
+            batch = [Candle.from_payload(r) for r in
+                     (payload.get("candles") or payload.get("result") or [])
+                     if isinstance(r, dict)]
+            if not batch:
+                break
+            for candle in batch:
+                rows[candle.timestamp] = candle
+            oldest = min(c.timestamp for c in batch)
+            if oldest >= end:
+                break
+            end = int(oldest) - 1
+            _time.sleep(0.3)
+        return sorted(rows.values(), key=lambda c: c.timestamp)[-total:]
 
     def place_order(self, request: TradeRequest) -> str:
         self.config.assert_trading_allowed()

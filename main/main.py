@@ -268,6 +268,40 @@ def cmd_auto(args: argparse.Namespace) -> int:
         client.close()
 
 
+def cmd_backtest(args: argparse.Namespace) -> int:
+    """Backtest the .env-selected strategy on the .env asset."""
+    from strategy import get_strategy
+    from .backtest import run_backtest
+    config = _load_config(args)
+    days = getattr(args, "days", None)
+    if not days:
+        raw = input("  কত দিনের backtest? (days, e.g. 7): ").strip()
+        days = float(raw) if raw else 7
+    client, broker = _connected_broker(config)
+    try:
+        catalog = broker.fetch_catalog()
+        asset = catalog.require(config.asset, config.trade_type)
+        strategy = get_strategy(config.strategy)
+        print(f"  Backtest: {strategy.display_name} | {asset.symbol} "
+              f"({config.trade_type}) | {days:g} days")
+        print("  downloading candles...")
+        candles = broker.get_candles_range(
+            asset, strategy.candle_size_seconds, days)
+        print(f"  {len(candles)} candles downloaded")
+        result = run_backtest(candles, strategy,
+                              payout_percent=asset.payout_percent or 86.0,
+                              amount=config.amount)
+        print(f"  Trades: {result['trades']}  Wins: {result['wins']}  "
+              f"Losses: {result['losses']}")
+        print(f"  Win rate: {result['win_rate']}%  "
+              f"(breakeven {result['breakeven']}%)")
+        print(f"  Profit @ ${config.amount:g}/trade: "
+              f"${result['profit']:+.2f}")
+        return 0
+    finally:
+        client.close()
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="bot.py", description="IQ Option Termux bot")
     parser.add_argument("--env-file", default=".env", help="path to .env (default .env)")
@@ -280,6 +314,8 @@ def build_parser() -> argparse.ArgumentParser:
 
     sub.add_parser("assets", help="fetch and cache the live asset catalog")
     sub.add_parser("balance", help="fetch balances")
+    bt = sub.add_parser("backtest", help="backtest .env strategy/asset")
+    bt.add_argument("--days", type=float, default=None)
 
     trade = sub.add_parser(
         "trade", help="one manual trade, sent live to the selected "
@@ -306,6 +342,7 @@ _COMMANDS = {
     "balance": cmd_balance,
     "trade": cmd_trade,
     "auto": cmd_auto,
+    "backtest": cmd_backtest,
 }
 
 _MENU = [
@@ -318,6 +355,7 @@ _SETTINGS_MENU = [
     ("Probe capture", "probe"),
     ("Assets list", "assets"),
     ("Balance", "balance"),
+    ("Backtest", "backtest"),
     ("← Back", None),
 ]
 
@@ -332,7 +370,7 @@ def _menu_args(command: str, env_file: str) -> argparse.Namespace:
         env_file=env_file, command=command, seconds=60.0,
         direction="call", asset=None, trade_type=None, amount=None,
         duration=None, instrument_id=None,
-        iterations=None,
+        iterations=None, days=None,
     )
 
 

@@ -80,12 +80,12 @@ class StrategyConfigTests(unittest.TestCase):
     def test_unknown_strategy_clear_error(self):
         with self.assertRaises(ConfigError) as ctx:
             Config.from_env({"IQ_STRATEGY": "magic"}, env_file=None)
-        self.assertIn("available strategies: demo, ema_minmax, ema_rsi", str(ctx.exception))
+        self.assertIn("available strategies: bb_fade, demo, ema_minmax, ema_rsi", str(ctx.exception))
         with self.assertRaises(ValueError):
             get_strategy("magic")
 
     def test_registry_and_metadata(self):
-        self.assertEqual(available_strategies(), ("demo", "ema_minmax", "ema_rsi"))
+        self.assertEqual(available_strategies(), ("bb_fade", "demo", "ema_minmax", "ema_rsi"))
         strategy = get_strategy("ema_rsi")
         self.assertEqual(strategy.display_name, "EMA + RSI")
         # Protocol: strategy declares its candle needs; no parameter

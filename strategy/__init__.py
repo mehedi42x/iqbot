@@ -5,6 +5,7 @@ Registry: ``IQ_STRATEGY`` in .env selects a strategy by id
 ``available_strategies()`` lists the ids for config validation/errors.
 """
 from .base import Candle, Signal, Strategy
+from .bb_fade import BbFadeStrategy
 from .demo import DemoStrategy
 from .ema_minmax import EmaMinMaxStrategy
 from .ema_rsi import EmaRsiStrategy, ema, rsi
@@ -13,6 +14,7 @@ _REGISTRY = {
     EmaRsiStrategy.name: EmaRsiStrategy,
     DemoStrategy.name: DemoStrategy,
     EmaMinMaxStrategy.name: EmaMinMaxStrategy,
+    BbFadeStrategy.name: BbFadeStrategy,
 }
 
 
@@ -41,7 +43,7 @@ def get_strategy(name: str) -> Strategy:
 
 __all__ = [
     "Candle", "Signal", "Strategy", "EmaRsiStrategy", "DemoStrategy",
-    "EmaMinMaxStrategy",
+    "EmaMinMaxStrategy", "BbFadeStrategy",
     "ema", "rsi",
     "UnknownStrategyError", "available_strategies", "get_strategy",
 ]
