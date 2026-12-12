@@ -271,7 +271,7 @@ def cmd_auto(args: argparse.Namespace) -> int:
 def cmd_backtest(args: argparse.Namespace) -> int:
     """Backtest the .env-selected strategy on the .env asset."""
     from strategy import get_strategy
-    from .backtest import run_backtest
+    from .backtest import resolve_asset, run_backtest
     config = _load_config(args)
     print(design.paint("  Backtest", design.BOLD, design.CYAN))
     days = getattr(args, "days", None)
@@ -281,7 +281,7 @@ def cmd_backtest(args: argparse.Namespace) -> int:
     client, broker = _connected_broker(config)
     try:
         catalog = broker.fetch_catalog()
-        asset = catalog.require(config.asset, config.trade_type)
+        asset = resolve_asset(catalog, config.asset, config.trade_type)
         strategy = get_strategy(config.strategy)
         print(f"  {strategy.display_name} | {asset.symbol} "
               f"({config.trade_type}) | {days:g} days")

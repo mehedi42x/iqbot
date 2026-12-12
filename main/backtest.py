@@ -1,4 +1,6 @@
-"""Backtest: download real candles, run selected strategy over them."""
+"""Backtest only.  Asks the main bot/broker ONLY for candle data;
+everything else (asset resolve, strategy run, result) is done here.
+Main bot code is not changed for backtest."""
 from __future__ import annotations
 
 from strategy.base import Candle
@@ -38,3 +40,11 @@ def run_backtest(candles: list[Candle], strategy, payout_percent: float = 86.0,
         "profit": round(profit, 2),
         "breakeven": round(100 / (1 + payout_percent / 100), 2),
     }
+
+
+def resolve_asset(catalog, symbol: str, mode: str):
+    """EURUSD (real) is EURUSD-OP on server; OTC stays separate."""
+    asset = catalog.lookup(symbol, mode)
+    if asset is not None:
+        return asset
+    return catalog.require(symbol + "-OP", mode)
