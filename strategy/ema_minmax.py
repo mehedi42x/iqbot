@@ -38,18 +38,31 @@ class EmaMinMaxStrategy:
     candle_size_seconds = 60
     min_candles = 10
 
+    def __init__(self) -> None:
+        self._last_signal_candle: float | None = None
+
     def signal(self, candles: Sequence[Candle]) -> Optional[Signal]:
         if len(candles) < 3:
             return None
         green_line = _ema([c.low for c in candles])    # minimum EMA
         red_line = _ema([c.high for c in candles])     # maximum EMA
-        candle = candles[-1]
+        # Signal candle = previous (last closed) candle; the trade
+        # is taken on the next candle.  Buy needs that previous
+        # candle GREEN, sell needs it RED.
+        candle = candles[-2] if len(candles) >= 2 else candles[-1]
+        # One trade per candle: after a buy, wait for the NEXT
+        # candle.  If that candle is red, no buy again - stay off
+        # until a fresh green candle above the line appears.
+        if candle.timestamp == self._last_signal_candle:
+            return None
         if candle.close > candle.open and candle.low > green_line:
+            self._last_signal_candle = candle.timestamp
             return Signal(
                 "call",
                 f"ema_minmax: green candle above green EMA3(min) "
                 f"{green_line:.5f}, buy")
         if candle.close < candle.open and candle.high < red_line:
+            self._last_signal_candle = candle.timestamp
             return Signal(
                 "put",
                 f"ema_minmax: red candle below red EMA3(max) "
