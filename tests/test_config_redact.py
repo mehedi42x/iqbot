@@ -62,7 +62,7 @@ class ConfigTests(unittest.TestCase):
         with self.assertRaises(ConfigError):
             Config.from_env({"IQ_ACCOUNT_MODE": "DEMO"}, env_file=None)
         with self.assertRaises(ConfigError):
-            Config.from_env({"IQ_TRADE_TYPE": "blitz"}, env_file=None)
+            Config.from_env({"IQ_TRADE_TYPE": "forex"}, env_file=None)
 
     def test_margin_blocked_by_default(self):
         cfg = Config.from_env({"IQ_TRADE_TYPE": "margin"}, env_file=None)

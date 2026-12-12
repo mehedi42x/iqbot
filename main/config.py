@@ -22,7 +22,7 @@ from .redact import REDACTED
 
 REAL_CONFIRM_PHRASE = "I_UNDERSTAND_REAL_MONEY"
 ACCOUNT_MODES = ("PRACTICE", "REAL")
-TRADE_TYPES = ("turbo", "binary", "digital", "margin")
+TRADE_TYPES = ("blitz", "binary", "digital", "margin")
 
 
 class ConfigError(ValueError):
@@ -75,7 +75,7 @@ class Config:
     allow_real: bool = False
     real_confirm: str = ""
     asset: str = "EURUSD"
-    trade_type: str = "turbo"
+    trade_type: str = "blitz"
     strategy: str = "ema_rsi"
     amount: float = 1.0
     duration_minutes: int = 1
@@ -119,7 +119,9 @@ class Config:
             allow_real=_as_bool(get("IQ_ALLOW_REAL"), False),
             real_confirm=(get("IQ_REAL_CONFIRM") or "").strip(),
             asset=(get("IQ_ASSET") or "EURUSD").strip().upper(),
-            trade_type=(get("IQ_TRADE_TYPE") or "turbo").strip().lower(),
+            trade_type={"turbo": "blitz"}.get(
+                (get("IQ_TRADE_TYPE") or "blitz").strip().lower(),
+                (get("IQ_TRADE_TYPE") or "blitz").strip().lower()),
             strategy=(get("IQ_STRATEGY") or "ema_rsi").strip().lower()
             .replace("-", "_").replace(" ", "_"),
             amount=_as_float(get("IQ_AMOUNT"), 1.0),

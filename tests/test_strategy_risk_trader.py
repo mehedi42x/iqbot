@@ -86,7 +86,7 @@ class RiskTests(unittest.TestCase):
     def check(self, **overrides):
         kwargs = dict(
             amount=1.0, asset_symbol="EURUSD", direction="call",
-            trade_type="turbo", open_trades=0, now_ts=self.now,
+            trade_type="blitz", open_trades=0, now_ts=self.now,
         )
         kwargs.update(overrides)
         self.risk.check(**kwargs)
@@ -101,7 +101,7 @@ class RiskTests(unittest.TestCase):
 
     def test_duplicate_block(self):
         self.risk.record_order(
-            asset_symbol="EURUSD", direction="call", trade_type="turbo",
+            asset_symbol="EURUSD", direction="call", trade_type="blitz",
             amount=1.0, now_ts=self.now,
         )
         with self.assertRaises(RiskBlocked):
@@ -117,7 +117,7 @@ class RiskTests(unittest.TestCase):
         risk2 = RiskManager(self.config)
         for i in range(2):
             risk2.record_order(
-                asset_symbol="EURUSD", direction="call", trade_type="turbo",
+                asset_symbol="EURUSD", direction="call", trade_type="blitz",
                 amount=1.0, now_ts=self.now + i * 3600,
             )
         self.assertIn("max trades", risk2.should_stop(now_ts=self.now + 7200))

@@ -11,10 +11,10 @@
 > `.env` on your phone.
 
 Termux (Android) থেকে চালানোর জন্য হালকা Python বট। মূল ফোকাস
-**Turbo, Binary, Digital** অপশন; Margin-এর ইন্টারফেস আছে কিন্তু
+**Blitz, Binary, Digital** অপশন; Margin-এর ইন্টারফেস আছে কিন্তু
 যাচাই না হওয়া পর্যন্ত বন্ধ (disabled) থাকবে।
 
-> **ঝুঁকির সতর্কতা:** Binary/turbo/digital অপশন উচ্চ-ঝুঁকির। কোনো
+> **ঝুঁকির সতর্কতা:** Binary/blitz/digital অপশন উচ্চ-ঝুঁকির। কোনো
 > স্ট্র্যাটেজিই লাভের গ্যারান্টি দেয় না — যেমন ৮০% পেআউটে শুধু
 > ব্রেক-ইভেনেই ৫৫.৬%-এর বেশি উইন-রেট লাগে। প্রথমে অবশ্যই
 > **PRACTICE (ডেমো)** অ্যাকাউন্ট দিয়ে যাচাই করো। মনে রাখো:
@@ -40,7 +40,7 @@ Termux (Android) থেকে চালানোর জন্য হালকা
   Asset/active ID, পেআউট, মার্কেট খোলা-বন্ধ — সব সার্ভার থেকে লাইভ
   সংগ্রহ করে `data/assets.json`-এ ক্যাশ হয়। হার্ডকোড ID টেবিল নেই,
   কারণ পুরোনো ID দিয়ে ভুল ট্রেড হওয়ার ঝুঁকি থাকে
-- Turbo (`option_type_id=3`), Binary (`option_type_id=1`), Digital
+- Blitz (`option_type_id=3`), Binary (`option_type_id=1`), Digital
   (price stream থেকে `instrument_id`) — ট্রেড প্লেস, ট্র্যাক, রেজাল্ট
   সংগ্রহ, তারপর নিয়ম অনুযায়ী পরের ট্রেড
 - Margin: আলাদা ইন্টারফেস, `IQ_ENABLE_MARGIN=false` ডিফল্টে বন্ধ
@@ -112,7 +112,7 @@ python bot.py assets
 python bot.py balance
 
 # 4) একটা ম্যানুয়াল ট্রেড — PRACTICE-এ লাইভ ডেমো অর্ডার যাবে
-python bot.py trade --direction call --asset EURUSD --trade-type turbo
+python bot.py trade --direction call --asset EURUSD --trade-type blitz
 
 # 5) অটো লুপ — সিগন্যাল পেলেই PRACTICE-এ লাইভ অর্ডার
 python bot.py auto --iterations 20
@@ -133,7 +133,7 @@ python bot.py auto --iterations 20
       (`python bot.py assets`-এ EURUSD-এর সঠিক ID/পেআউট)
 - [ ] balances রিপ্লাই থেকে PRACTICE `user_balance_id` ঠিকমতো বাছাই হচ্ছে
 - [ ] candle ডেটা আসছে, স্ট্র্যাটেজি সিগন্যাল তৈরি করছে (auto লুপ)
-- [ ] PRACTICE-এ $1 turbo অর্ডার accepted হচ্ছে, trade id ফিরছে
+- [ ] PRACTICE-এ $1 blitz অর্ডার accepted হচ্ছে, trade id ফিরছে
 - [ ] option-closed / position-changed ইভেন্টে রেজাল্ট + profit মিলছে
 - [ ] binary অর্ডার একইভাবে যাচাই
 - [ ] digital price stream থেকে `instrument_id` পাওয়া যাচ্ছে,
@@ -151,7 +151,7 @@ python bot.py auto --iterations 20
 | `IQ_ALLOW_REAL` | `false` | REAL-এর প্রথম opt-in |
 | `IQ_REAL_CONFIRM` | — | REAL-এর দ্বিতীয় opt-in: `I_UNDERSTAND_REAL_MONEY` |
 | `IQ_ASSET` | `EURUSD` | যেকোনো পেয়ার, যেমন `GBPUSD`, `EURUSD-OTC` |
-| `IQ_TRADE_TYPE` | `turbo` | `turbo` / `binary` / `digital` / `margin` |
+| `IQ_TRADE_TYPE` | `blitz` | `blitz` / `binary` / `digital` / `margin` |
 | `IQ_STRATEGY` | `ema_rsi` | স্ট্র্যাটেজি আইডি (`strategy/` ফোল্ডার থেকে; প্যারামিটার স্ট্র্যাটেজি ফাইলের ভেতরে, `.env`-এ নয়) |
 | `IQ_AMOUNT` | `1` | প্রতি ট্রেডের স্টেক |
 | `IQ_DURATION_MINUTES` | `1` | মেয়াদ (মিনিট) |
@@ -197,7 +197,7 @@ iqbot/                  (repo root)
     protocol.py         WebSocket ফ্রেমের আকার (UNVERIFIED, এক জায়গায়)
     client.py           লগইন, WebSocket, রিকানেক্ট, সাবস্ক্রিপশন
     assets.py           লাইভ asset catalog, ID/পেআউট/শিডিউল
-    orders.py           turbo/binary/digital পেলোড, expiry, ট্র্যাকিং
+    orders.py           blitz/binary/digital পেলোড, expiry, ট্র্যাকিং
     risk.py             স্টেক/লস/সংখ্যা সীমা, duplicate block, kill switch
     trader.py           অটো লুপ, রেজাল্ট সংগ্রহ, জার্নাল
     probe.py            redacted ফ্রেম ক্যাপচার

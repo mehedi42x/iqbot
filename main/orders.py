@@ -1,8 +1,8 @@
 """Order payload builders, expiry alignment and open-trade tracking.
 
 Wire shapes are UNVERIFIED against the live server (see protocol.py).
-Turbo/binary share the open-option service with different
-``option_type_id`` values (turbo=3, binary=1, generally-known values).
+Blitz/binary share the open-option service with different
+``option_type_id`` values (blitz=3, binary=1, generally-known values).
 Digital uses a separate place-digital-option flow whose instrument_id
 comes from the digital price stream.  Margin is interface-only and
 disabled by default: its flow differs and is unverified.
@@ -16,7 +16,7 @@ from typing import Any, Optional
 from . import protocol
 
 DIRECTIONS = ("call", "put")
-OPTION_TYPE_IDS = {"binary": 1, "turbo": 3, "blitz": 12}
+OPTION_TYPE_IDS = {"binary": 1, "blitz": 3}
 
 
 class OrderError(ValueError):
@@ -35,15 +35,15 @@ def validate_direction(direction: str) -> str:
 
 
 def next_expiry(now_ts: float, duration_minutes: int,
-                trade_type: str = "turbo") -> int:
+                trade_type: str = "blitz") -> int:
     return expiry_for_duration(now_ts, duration_minutes, trade_type)
 
 
 def expiry_for_duration(now_ts: float, duration_minutes: int,
-                        trade_type: str = "turbo") -> int:
+                        trade_type: str = "blitz") -> int:
     """Expiry rules per Mehedi (live trader, 2026-12-12):
 
-    - Turbo: a 1-minute trade can be taken at ANY time; expiry is
+    - Blitz: a 1-minute trade can be taken at ANY time; expiry is
       exactly now + duration (no minute ladder).
     - Binary: expiry sits on the minute/15-minute ladder, and
       purchasing for an expiry stops when 30s remain, so after
@@ -53,7 +53,7 @@ def expiry_for_duration(now_ts: float, duration_minutes: int,
     if duration_minutes <= 0:
         raise OrderError("duration_minutes must be positive")
     now = int(now_ts)
-    if (trade_type or "").lower() in ("turbo", "blitz"):
+    if (trade_type or "").lower() in ("blitz", "turbo"):
         return now + duration_minutes * 60
     if duration_minutes <= 5:
         floor_minute = now - (now % 60)
@@ -69,7 +69,7 @@ def expiry_for_duration(now_ts: float, duration_minutes: int,
 
 @dataclass
 class TradeRequest:
-    trade_type: str  # turbo | binary | digital | margin
+    trade_type: str  # blitz | binary | digital | margin
     asset_symbol: str
     active_id: Optional[int]
     direction: str
@@ -81,20 +81,22 @@ class TradeRequest:
     payout_percent: Optional[float] = None
 
     def __post_init__(self) -> None:
-        self.trade_type = self.trade_type.strip().lower()
+        self.trade_type = {"turbo": "blitz"}.get(
+            self.trade_type.strip().lower(),
+            self.trade_type.strip().lower())
         self.direction = validate_direction(self.direction)
         if self.amount <= 0:
             raise OrderError("amount must be positive")
-        if self.trade_type not in ("turbo", "binary", "digital", "margin"):
+        if self.trade_type not in ("blitz", "binary", "digital", "margin"):
             raise OrderError(f"unknown trade_type {self.trade_type!r}")
 
 
 def build_open_option_payload(
     request: TradeRequest, now_ts: Optional[float] = None
 ) -> tuple[str, str, dict[str, Any]]:
-    """Turbo/binary payload. Returns (service_name, version, body)."""
-    if request.trade_type not in ("turbo", "binary"):
-        raise OrderError("open-option payload only for turbo/binary")
+    """Blitz/binary payload. Returns (service_name, version, body)."""
+    if request.trade_type not in ("blitz", "binary"):
+        raise OrderError("open-option payload only for blitz/binary")
     if request.active_id is None:
         raise OrderError("active_id is required (discover it from the live catalog)")
     expired = expiry_for_duration(now_ts or time.time(),
@@ -205,7 +207,7 @@ def build_payload(
     now_ts: Optional[float] = None,
     margin_enabled: bool = False,
 ) -> tuple[str, str, dict[str, Any]]:
-    if request.trade_type in ("turbo", "binary"):
+    if request.trade_type in ("blitz", "binary"):
         return build_open_option_payload(request, now_ts=now_ts)
     if request.trade_type == "digital":
         return build_digital_payload(request)

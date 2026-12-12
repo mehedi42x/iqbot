@@ -103,14 +103,14 @@ def parse_catalog(payload: Any) -> list[Asset]:
     """Walk an initialization payload and collect every asset-looking node.
 
     Handles the common shapes: actives as dict keyed by id, as list, nested
-    under binary/turbo/digital sections.  Duplicates merge option types.
+    under binary/blitz/digital sections.  Duplicates merge option types.
     """
     found: dict[tuple[int, str], Asset] = {}
 
     def visit(node: Any, option_type: str = "") -> None:
         if isinstance(node, dict):
             section = option_type
-            for key in ("binary", "turbo", "digital", "blitz"):
+            for key in ("binary", "blitz", "digital"):
                 if key in node and isinstance(node[key], (dict, list)):
                     visit(node[key], key)
             if _looks_like_asset(node):

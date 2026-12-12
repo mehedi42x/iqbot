@@ -73,7 +73,7 @@ CATALOG_PAYLOAD = {
             },
         }
     },
-    "turbo": {
+    "blitz": {
         "actives": [
             {"id": 1, "name": "EURUSD", "enabled": True,
              "profit": {"commission": 20}},
@@ -96,7 +96,7 @@ class AssetTests(unittest.TestCase):
         self.assertEqual(eurusd.active_id, 1)
         self.assertEqual(eurusd.payout_percent, 80.0)
         self.assertTrue(eurusd.is_open)
-        self.assertEqual(set(eurusd.option_types), {"binary", "turbo"})
+        self.assertEqual(set(eurusd.option_types), {"binary", "blitz"})
         self.assertFalse(catalog.require("GBPUSD").is_open)
 
     def test_otc_not_silently_substituted(self):
@@ -118,10 +118,10 @@ class AssetTests(unittest.TestCase):
 class OrderTests(unittest.TestCase):
     def test_expiry_ladder_alignment(self):
         base = 12 * 3600
-        # Turbo: any time, expiry exactly now + duration.
-        self.assertEqual(expiry_for_duration(base + 40, 1, "turbo"),
+        # Blitz: any time, expiry exactly now + duration.
+        self.assertEqual(expiry_for_duration(base + 40, 1, "blitz"),
                          base + 100)
-        self.assertEqual(expiry_for_duration(base + 57, 1, "turbo"),
+        self.assertEqual(expiry_for_duration(base + 57, 1, "blitz"),
                          base + 117)
         # Binary: ladder, purchasing stops with 30s remaining.
         self.assertEqual(expiry_for_duration(base + 20, 1, "binary"),
@@ -129,8 +129,8 @@ class OrderTests(unittest.TestCase):
         self.assertEqual(expiry_for_duration(base + 40, 1, "binary"),
                          base + 120)
 
-    def test_turbo_and_binary_payloads(self):
-        for trade_type, type_id in (("turbo", 3), ("binary", 1)):
+    def test_blitz_and_binary_payloads(self):
+        for trade_type, type_id in (("blitz", 3), ("binary", 1)):
             request = TradeRequest(
                 trade_type=trade_type, asset_symbol="EURUSD", active_id=1,
                 direction="CALL", amount=1.0, duration_minutes=1,
@@ -143,11 +143,11 @@ class OrderTests(unittest.TestCase):
             self.assertEqual(body["active_id"], 1)
             self.assertEqual(body["price"], 1.0)
             self.assertEqual(body["user_balance_id"], 99)
-            self.assertEqual(body["expired"], 3600 + 70 if trade_type == "turbo" else 3600 + 60)
+            self.assertEqual(body["expired"], 3600 + 70 if trade_type == "blitz" else 3600 + 60)
 
     def test_open_option_requires_ids(self):
         request = TradeRequest(
-            trade_type="turbo", asset_symbol="EURUSD", active_id=None,
+            trade_type="blitz", asset_symbol="EURUSD", active_id=None,
             direction="call", amount=1.0, user_balance_id=99,
         )
         with self.assertRaises(orders.OrderError):
@@ -194,14 +194,14 @@ class OrderTests(unittest.TestCase):
     def test_direction_validation(self):
         with self.assertRaises(orders.OrderError):
             TradeRequest(
-                trade_type="turbo", asset_symbol="EURUSD", active_id=1,
+                trade_type="blitz", asset_symbol="EURUSD", active_id=1,
                 direction="up", amount=1.0,
             )
 
     def test_tracker_collects_result(self):
         tracker = OrderTracker()
         request = TradeRequest(
-            trade_type="turbo", asset_symbol="EURUSD", active_id=1,
+            trade_type="blitz", asset_symbol="EURUSD", active_id=1,
             direction="call", amount=1.0, user_balance_id=99,
         )
         tracker.register("7", request, placed_at=100.0)

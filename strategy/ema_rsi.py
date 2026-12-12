@@ -5,7 +5,7 @@ candle count) are internal to this file: the bot never sees, shows
 or configures them.  The strategy only hands the bot a finished
 Signal(direction, reason) or None.
 
-No strategy here is claimed profitable: binary/turbo payouts mean
+No strategy here is claimed profitable: binary/blitz payouts mean
 the win rate must beat the payout breakeven (e.g. >55.6% at 80%
 payout) just to break even.
 """
