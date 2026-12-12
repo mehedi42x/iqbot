@@ -29,7 +29,7 @@ from .assets import AssetCatalog
 from .client import ClientError, IQClient
 from .config import Config, ConfigError
 from .orders import TradeRequest
-from .probe import run_probe
+from .probe import attach_recorder, run_probe
 from .redact import redact, redact_text
 from .trader import ClientBroker, Trader, other_balance, select_balance
 from strategy import get_strategy
@@ -173,6 +173,7 @@ def cmd_doctor(args: argparse.Namespace) -> int:
 def _connected_broker(config: Config) -> tuple[IQClient, ClientBroker]:
     config.require_credentials()
     client = IQClient(config)
+    print(f"recording frames -> {attach_recorder(client)}")
     client.connect()
     broker = ClientBroker(client, config)
     broker.fetch_balances()

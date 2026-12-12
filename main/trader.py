@@ -380,6 +380,10 @@ class ClientBroker:
              {"user_balance_id": self.user_balance_id, "kind": "closed"}),
             ("portfolio.get-orders", "2.0",
              {"user_balance_id": self.user_balance_id, "kind": "deferred"}),
+            ("portfolio.get-positions", "3.0",
+             {"user_balance_id": self.user_balance_id}),
+            ("portfolio.get-orders", "2.0",
+             {"user_balance_id": self.user_balance_id}),
         ]
         for name, version, body in bodies:
             try:

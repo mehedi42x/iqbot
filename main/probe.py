@@ -116,3 +116,19 @@ def run_probe(
     log_fn(f"probe done: {recorder.count} frames in {recorder.path}")
     log_fn(f"probe events: {summary}")
     return recorder.path
+
+
+def attach_recorder(client, prefix: str = "auto") -> Path:
+    """Record every non-price frame during auto/trade for debugging."""
+    from datetime import datetime as _dt
+    path = Path("logs") / f"{prefix}-{_dt.now():%Y%m%d-%H%M%S}.jsonl"
+    recorder = ProbeRecorder(path)
+    previous = client.on_event
+
+    def _on_event(event):
+        recorder.record(event)
+        if previous is not None:
+            previous(event)
+
+    client.on_event = _on_event
+    return path
