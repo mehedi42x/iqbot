@@ -79,6 +79,7 @@ class TradeRequest:
     instrument_index: Optional[int] = None  # digital only, from strike list
     payout_percent: Optional[float] = None
     asset_price: Optional[float] = None  # last price, for wire 'value'
+    expiry_override: Optional[int] = None  # retry with next expiry
 
     def __post_init__(self) -> None:
         self.trade_type = {"turbo": "blitz"}.get(
@@ -99,9 +100,9 @@ def build_open_option_payload(
         raise OrderError("open-option payload only for blitz/binary")
     if request.active_id is None:
         raise OrderError("active_id is required (discover it from the live catalog)")
-    expired = expiry_for_duration(now_ts or time.time(),
-                                  request.duration_minutes,
-                                  request.trade_type)
+    expired = request.expiry_override or expiry_for_duration(
+        now_ts or time.time(), request.duration_minutes,
+        request.trade_type)
     # Researched wire shape: price (not amount), no user_balance_id —
     # the account is implied by the authenticated socket/profile.
     body: dict[str, Any] = {

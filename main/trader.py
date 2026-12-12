@@ -530,7 +530,18 @@ class Trader:
                  f"balance_id={request.user_balance_id} "
                  f"active_id={request.active_id} "
                  f"type={request.trade_type} amount=${request.amount:.2f}")
-        trade_id = self.broker.place_order(request)
+        try:
+            trade_id = self.broker.place_order(request)
+        except orders.OrderError as exc:
+            if "purchasing" not in str(exc).lower():
+                raise
+            # Expiry ladder moved: retry once on the next expiry.
+            self.log(design.warning(
+                "expiry closed — retrying on next expiry..."))
+            request.expiry_override = orders.expiry_for_duration(
+                time.time(), request.duration_minutes + 1,
+                request.trade_type)
+            trade_id = self.broker.place_order(request)
         self.risk.record_order(
             asset_symbol=request.asset_symbol,
             direction=request.direction,
@@ -566,7 +577,11 @@ class Trader:
         iteration = 0
         while max_iterations is None or iteration < max_iterations:
             iteration += 1
-            status = self.step()
+            try:
+                status = self.step()
+            except orders.OrderError as exc:
+                status = f"rejected: {exc}"
+                self.log(design.error(status))
             if status == "waiting-result":
                 self.log(design.waiting_line(
                     "trade open — waiting for result..."))
