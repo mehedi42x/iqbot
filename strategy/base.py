@@ -61,6 +61,9 @@ class Strategy(Protocol):
     display_name: str
     candle_size_seconds: int
     min_candles: int
+    # Optional multi-timeframe: e.g. timeframes = (60, 300, 900)
+    # Strategy then gets signal_mtf({60: [...], 300: [...], ...}).
+    timeframes: tuple[int, ...] = ()
 
     def signal(self, candles: Sequence[Candle]) -> Optional[Signal]:
         """Return Signal(direction, reason) or None for no trade."""

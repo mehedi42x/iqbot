@@ -652,10 +652,17 @@ class Trader:
         if stop:
             return f"stopped: {stop}"
 
-        candles = self.broker.get_candles(
-            self.asset, self.candle_size_seconds, self.candle_count
-        )
-        signal = self.strategy.signal(candles)
+        timeframes = tuple(getattr(self.strategy, "timeframes", ()) or ())
+        if timeframes and hasattr(self.strategy, "signal_mtf"):
+            data = {tf: self.broker.get_candles(
+                        self.asset, tf, self.candle_count)
+                    for tf in timeframes}
+            signal = self.strategy.signal_mtf(data)
+        else:
+            candles = self.broker.get_candles(
+                self.asset, self.candle_size_seconds, self.candle_count
+            )
+            signal = self.strategy.signal(candles)
         if signal is None:
             return "no signal"
         try:

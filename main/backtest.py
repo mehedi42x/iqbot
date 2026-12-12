@@ -3,7 +3,43 @@ everything else (asset resolve, strategy run, result) is done here.
 Main bot code is not changed for backtest."""
 from __future__ import annotations
 
+import json
+from pathlib import Path
+
 from strategy.base import Candle
+
+
+def cache_path(asset_symbol: str, size_seconds: int) -> Path:
+    name = asset_symbol.replace("/", "").replace("-", "_")
+    return Path("data") / f"candles-{name}-{size_seconds}s.json"
+
+
+def load_cached(asset_symbol: str, size_seconds: int) -> list[Candle]:
+    path = cache_path(asset_symbol, size_seconds)
+    if not path.exists():
+        return []
+    try:
+        rows = json.loads(path.read_text(encoding="utf-8"))
+    except Exception:
+        return []
+    return [Candle(**row) for row in rows]
+
+
+def save_cached(asset_symbol: str, size_seconds: int,
+                candles: list[Candle]) -> None:
+    path = cache_path(asset_symbol, size_seconds)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    rows = [{"timestamp": c.timestamp, "open": c.open, "high": c.high,
+             "low": c.low, "close": c.close, "volume": c.volume}
+            for c in candles]
+    path.write_text(json.dumps(rows), encoding="utf-8")
+
+
+def merge_candles(old: list[Candle], new: list[Candle]) -> list[Candle]:
+    merged = {c.timestamp: c for c in old}
+    for candle in new:
+        merged[candle.timestamp] = candle
+    return sorted(merged.values(), key=lambda c: c.timestamp)
 
 
 def run_backtest(candles: list[Candle], strategy, payout_percent: float = 86.0,
@@ -28,7 +64,12 @@ def run_backtest(candles: list[Candle], strategy, payout_percent: float = 86.0,
         if progress and i % 200 == 0:
             progress(i - warmup, max(1, len(candles) - warmup))
         window = candles[max(0, i - 199):i + 2]
-        signal = strategy.signal(window)
+        timeframes = tuple(getattr(strategy, "timeframes", ()) or ())
+        if timeframes and hasattr(strategy, "signal_mtf"):
+            signal = strategy.signal_mtf(
+                {tf: resample(window, tf) for tf in timeframes})
+        else:
+            signal = strategy.signal(window)
         if signal is None:
             continue
         # Settings exactly as live: Smart Mode limits + Martingale.
@@ -99,3 +140,20 @@ def resolve_asset(catalog, symbol: str, mode: str):
     if asset is not None:
         return asset
     return catalog.require(symbol + "-OP", mode)
+
+
+def resample(candles: list[Candle], size_seconds: int) -> list[Candle]:
+    """Aggregate 1-minute candles into a higher timeframe."""
+    buckets: dict[int, list[Candle]] = {}
+    for candle in candles:
+        key = int(candle.timestamp // size_seconds) * size_seconds
+        buckets.setdefault(key, []).append(candle)
+    out = []
+    for key in sorted(buckets):
+        rows = buckets[key]
+        out.append(Candle(timestamp=float(key), open=rows[0].open,
+                          high=max(r.high for r in rows),
+                          low=min(r.low for r in rows),
+                          close=rows[-1].close,
+                          volume=sum(r.volume for r in rows)))
+    return out

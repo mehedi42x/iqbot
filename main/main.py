@@ -271,7 +271,8 @@ def cmd_auto(args: argparse.Namespace) -> int:
 def cmd_backtest(args: argparse.Namespace) -> int:
     """Backtest the .env-selected strategy on the .env asset."""
     from strategy import get_strategy
-    from .backtest import resolve_asset, run_backtest
+    from .backtest import (load_cached, merge_candles, resolve_asset,
+                           run_backtest, save_cached)
     config = _load_config(args)
     print(design.paint("  Backtest", design.BOLD, design.CYAN))
     days = getattr(args, "days", None)
@@ -295,11 +296,22 @@ def cmd_backtest(args: argparse.Namespace) -> int:
                       TextColumn("{task.percentage:>3.0f}%"),
                       TimeElapsedColumn(), console=console,
                       transient=True) as progress:
-            dl = progress.add_task("Downloading", total=100)
-            candles = broker.get_candles_range(
-                asset, strategy.candle_size_seconds, days,
-                progress=lambda d, t: progress.update(
-                    dl, completed=d / t * 100 if t else 100))
+            cached = load_cached(asset.symbol,
+                                 strategy.candle_size_seconds)
+            need = int(days * 86400 / strategy.candle_size_seconds)
+            if len(cached) >= need:
+                candles = cached[-need:]
+                print(f"  Using saved candles ({len(candles)})")
+            else:
+                dl = progress.add_task("Downloading", total=100)
+                fresh = broker.get_candles_range(
+                    asset, strategy.candle_size_seconds, days,
+                    progress=lambda d, t: progress.update(
+                        dl, completed=d / t * 100 if t else 100))
+                candles = merge_candles(cached, fresh)
+                save_cached(asset.symbol, strategy.candle_size_seconds,
+                            candles)
+                candles = candles[-need:]
             ts = progress.add_task("Testing    ", total=100)
             result = run_backtest(
                 candles, strategy,
