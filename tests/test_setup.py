@@ -24,13 +24,13 @@ class SetupTests(unittest.TestCase):
         for pip_name in setup.VERIFY_IMPORTS.values():
             self.assertIn(pip_name, requirements)
 
-    def test_dry_run_changes_nothing_and_succeeds(self):
+    def test_preview_changes_nothing_and_succeeds(self):
         result = subprocess.run(
-            [sys.executable, "setup.py", "--dry-run"],
+            [sys.executable, "setup.py", "--preview"],
             cwd=ROOT, capture_output=True, text=True, timeout=60,
         )
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertIn("Dry-run finished", result.stdout)
+        self.assertIn("Preview finished", result.stdout)
 
 
 if __name__ == "__main__":

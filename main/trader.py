@@ -5,8 +5,9 @@ interface (get_candles / place_order / poll_results) can drive it, which
 is how tests run offline.  ``ClientBroker`` adapts IQClient to that
 interface using the unverified protocol shapes from protocol.py.
 
-Dry-run is a hard guarantee here: when ``config.dry_run`` is true the
-loop journals the would-be trade and NEVER calls place_order.
+Orders are always live on the selected account: when a signal passes
+the risk checks the loop calls place_order on the broker (PRACTICE by
+default, REAL only behind the double guard in main/config.py).
 """
 from __future__ import annotations
 
@@ -213,7 +214,6 @@ class JournalEntry:
     payout_percent: Optional[float]
     status: str
     profit: Optional[float]
-    dry_run: bool
     reason: str = ""
     trade_id: Optional[str] = None
 
@@ -235,7 +235,6 @@ class TradeJournal:
                 "payout_percent": entry.payout_percent,
                 "status": entry.status,
                 "profit": entry.profit,
-                "dry_run": entry.dry_run,
                 "reason": entry.reason,
                 "trade_id": entry.trade_id,
             }
@@ -291,7 +290,6 @@ class Trader:
                     payout_percent=trade.request.payout_percent,
                     status=trade.status,
                     profit=trade.profit,
-                    dry_run=False,
                     trade_id=trade.trade_id,
                 )
             )
@@ -333,36 +331,6 @@ class Trader:
         except RiskBlocked as exc:
             return f"blocked: {exc}"
 
-        if self.config.dry_run:
-            # Hard guarantee: dry-run never sends an order frame.
-            self.risk.record_order(
-                asset_symbol=request.asset_symbol,
-                direction=request.direction,
-                trade_type=request.trade_type,
-                amount=request.amount,
-                now_ts=self.now_fn(),
-            )
-            self.journal.append(
-                JournalEntry(
-                    time=self.now_fn(),
-                    mode=self.config.account_mode,
-                    asset=request.asset_symbol,
-                    trade_type=request.trade_type,
-                    direction=request.direction,
-                    amount=request.amount,
-                    payout_percent=request.payout_percent,
-                    status="dry_run",
-                    profit=None,
-                    dry_run=True,
-                    reason=signal.reason,
-                )
-            )
-            self.log(
-                f"[dry-run] would {request.direction} {request.asset_symbol} "
-                f"{request.trade_type} amount={request.amount} ({signal.reason})"
-            )
-            return "dry-run order journaled"
-
         self.config.assert_trading_allowed()
         trade_id = self.broker.place_order(request)
         self.risk.record_order(
@@ -383,7 +351,6 @@ class Trader:
                 payout_percent=request.payout_percent,
                 status="placed",
                 profit=None,
-                dry_run=False,
                 reason=signal.reason,
                 trade_id=trade_id,
             )
@@ -393,8 +360,7 @@ class Trader:
 
     def run(self, max_iterations: Optional[int] = None) -> str:
         """Auto loop with cooldown; stops on risk limits / kill switch."""
-        if not self.config.dry_run:
-            self.config.assert_trading_allowed()
+        self.config.assert_trading_allowed()
         iteration = 0
         while max_iterations is None or iteration < max_iterations:
             iteration += 1

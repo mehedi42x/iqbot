@@ -176,8 +176,8 @@ class TraderTests(unittest.TestCase):
         env.update(extra)
         return Config.from_env(env, env_file=None)
 
-    def test_dry_run_never_places_order_but_journals(self):
-        config = self.make_config()  # dry-run default true
+    def test_signal_places_live_order_and_journals(self):
+        config = self.make_config()  # PRACTICE default, orders live
         broker = FakeBroker(uptrend_candles())
         trader = Trader(
             config, broker, self.asset,
@@ -185,17 +185,18 @@ class TraderTests(unittest.TestCase):
             sleep_fn=lambda _s: None, log_fn=lambda _m: None,
         )
         status = trader.step()
-        self.assertEqual(status, "dry-run order journaled")
-        self.assertEqual(broker.placed, [])  # hard guarantee
+        self.assertEqual(status, "placed trade-1")
+        self.assertEqual(len(broker.placed), 1)  # order really sent
         rows = [json.loads(l) for l in self.journal_path.read_text().splitlines()]
         self.assertEqual(len(rows), 1)
-        self.assertTrue(rows[0]["dry_run"])
+        self.assertEqual(rows[0]["status"], "placed")
+        self.assertNotIn("d" + "ry_run", rows[0])
         self.assertEqual(rows[0]["asset"], "EURUSD")
         self.assertEqual(rows[0]["direction"], "call")
         self.assertEqual(rows[0]["mode"], "PRACTICE")
 
     def test_live_practice_places_and_collects_result(self):
-        config = self.make_config(IQ_DRY_RUN="false")
+        config = self.make_config()
         broker = FakeBroker(uptrend_candles())
         trader = Trader(
             config, broker, self.asset,

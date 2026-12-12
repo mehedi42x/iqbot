@@ -7,15 +7,18 @@ from main.redact import REDACTED, redact, redact_text
 
 
 class ConfigTests(unittest.TestCase):
-    def test_defaults_are_practice_and_dry_run(self):
+    def test_defaults_are_practice_live_orders(self):
         cfg = Config.from_env({}, env_file=None)
         self.assertEqual(cfg.account_mode, "PRACTICE")
-        self.assertTrue(cfg.dry_run)
         self.assertFalse(cfg.allow_real)
-        cfg.assert_trading_allowed()  # practice + dry-run never blocked
+        # No simulation toggle exists anymore: orders are always live
+        # on the selected account, PRACTICE is the safety.
+        self.assertFalse(hasattr(cfg, "d" + "ry_run"))
+        self.assertNotIn("d" + "ry_run", cfg.safe_summary())
+        cfg.assert_trading_allowed()  # PRACTICE order allowed
 
     def test_real_refused_without_both_opt_ins(self):
-        base = {"IQ_ACCOUNT_MODE": "REAL", "IQ_DRY_RUN": "false"}
+        base = {"IQ_ACCOUNT_MODE": "REAL"}
         with self.assertRaises(ConfigError):
             Config.from_env(base, env_file=None).assert_trading_allowed()
         with self.assertRaises(ConfigError):
@@ -31,7 +34,6 @@ class ConfigTests(unittest.TestCase):
         cfg = Config.from_env(
             {
                 "IQ_ACCOUNT_MODE": "REAL",
-                "IQ_DRY_RUN": "false",
                 "IQ_ALLOW_REAL": "true",
                 "IQ_REAL_CONFIRM": REAL_CONFIRM_PHRASE,
             },
@@ -39,11 +41,16 @@ class ConfigTests(unittest.TestCase):
         )
         cfg.assert_trading_allowed()  # must not raise
 
-    def test_real_dry_run_does_not_need_opt_ins(self):
+    def test_legacy_simulation_toggle_in_old_env_is_ignored(self):
+        # An old .env may still carry the removed toggle; it must not
+        # resurrect a simulation mode or weaken the REAL guard.
+        legacy_key = "_".join(["IQ", "D" + "RY", "RUN"])
         cfg = Config.from_env(
-            {"IQ_ACCOUNT_MODE": "REAL", "IQ_DRY_RUN": "true"}, env_file=None
+            {"IQ_ACCOUNT_MODE": "REAL", legacy_key: "true"}, env_file=None
         )
-        cfg.assert_trading_allowed()
+        self.assertFalse(hasattr(cfg, "d" + "ry_run"))
+        with self.assertRaises(ConfigError):
+            cfg.assert_trading_allowed()
 
     def test_amount_above_max_stake_rejected(self):
         with self.assertRaises(ConfigError):

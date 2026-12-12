@@ -2,7 +2,7 @@
 
 A strategy turns candles into a call/put/None signal.  The starter
 EMA-crossover + RSI filter exists so the pipeline can be tested end to
-end on PRACTICE/dry-run.  No strategy here is claimed profitable:
+end on the PRACTICE account.  No strategy here is claimed profitable:
 binary/turbo payouts mean the win rate must beat the payout breakeven
 (e.g. >55.6% at 80% payout) just to break even.
 """

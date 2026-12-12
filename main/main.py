@@ -8,8 +8,12 @@ Commands:
   probe    connect + capture redacted frames for a bounded time
   assets   fetch + cache the live asset catalog, print it
   balance  fetch balances for the configured account mode
-  trade    one manual trade; dry-run unless --live-order (guards apply)
-  auto     strategy auto loop; dry-run unless IQ_DRY_RUN=false (guards apply)
+  trade    one manual trade, sent live to the selected account
+  auto     strategy auto loop, live orders (guards apply)
+
+Orders are always live on the selected account (PRACTICE by default;
+REAL needs the double guard).  Startup/doctor/probe/assets/balance
+never place orders.
 """
 from __future__ import annotations
 
@@ -133,7 +137,6 @@ def _account_card(config: Config,
         trade_type=config.trade_type,
         amount=config.amount,
         duration_minutes=config.duration_minutes,
-        dry_run=config.dry_run,
         max_stake=config.max_stake,
         max_open_trades=config.max_open_trades,
         daily_loss_limit=config.daily_loss_limit,
@@ -153,7 +156,8 @@ def cmd_doctor(args: argparse.Namespace) -> int:
     print(json.dumps(config.safe_summary(), indent=2))
     try:
         config.assert_trading_allowed()
-        print("trading guards: OK for current mode/dry-run settings")
+        print("trading guards: OK - orders go live on "
+              f"{config.account_mode}")
     except ConfigError as exc:
         print(f"trading guards: BLOCKED - {exc}")
     if not config.email or not config.password:
@@ -214,30 +218,6 @@ def cmd_balance(args: argparse.Namespace) -> int:
 def cmd_trade(args: argparse.Namespace) -> int:
     config = _load_config(args)
     direction = orders.validate_direction(args.direction)
-    if not args.live_order:
-        # Dry-run preview: no login, no order frame.  active_id may be
-        # unknown offline, so show the payload shape with a placeholder.
-        request = TradeRequest(
-            trade_type=config.trade_type,
-            asset_symbol=config.asset,
-            active_id=0,
-            direction=direction,
-            amount=config.amount,
-            duration_minutes=config.duration_minutes,
-            user_balance_id=0,
-            instrument_id=args.instrument_id or "INSTRUMENT_FROM_PRICE_STREAM",
-        )
-        name, version, body = orders.build_payload(
-            request, margin_enabled=config.enable_margin
-        )
-        print("[dry-run] no order sent. Would call:")
-        print(json.dumps({"name": name, "version": version, "body": body}, indent=2))
-        print("active_id/user_balance_id are placeholders; live run fills "
-              "them from the catalog/balance. Add --live-order to really send "
-              "(PRACTICE first; REAL guards apply).")
-        return 0
-
-    config.dry_run = False
     config.assert_trading_allowed()
     client, broker = _connected_broker(config)
     try:
@@ -267,10 +247,7 @@ def cmd_trade(args: argparse.Namespace) -> int:
 
 def cmd_auto(args: argparse.Namespace) -> int:
     config = _load_config(args)
-    if args.live:
-        config.dry_run = False
-    if not config.dry_run:
-        config.assert_trading_allowed()
+    config.assert_trading_allowed()
     client, broker = _connected_broker(config)
     try:
         catalog = broker.fetch_catalog()
@@ -279,7 +256,7 @@ def cmd_auto(args: argparse.Namespace) -> int:
         print(
             f"auto: asset={asset.symbol} id={asset.active_id} "
             f"type={config.trade_type} mode={config.account_mode} "
-            f"dry_run={config.dry_run} amount={config.amount} "
+            f"orders=LIVE amount={config.amount} "
             f"strategy={config.strategy}"
         )
         trader = Trader(config, broker, asset)
@@ -303,30 +280,21 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_parser("assets", help="fetch and cache the live asset catalog")
     sub.add_parser("balance", help="fetch balances")
 
-    trade = sub.add_parser("trade", help="one manual trade (dry-run by default)")
+    trade = sub.add_parser(
+        "trade", help="one manual trade, sent live to the selected "
+        "account (PRACTICE default)")
     trade.add_argument("--direction", required=True, choices=["call", "put"])
     trade.add_argument("--asset")
     trade.add_argument("--trade-type", choices=["turbo", "binary", "digital", "margin"])
     trade.add_argument("--amount", type=float)
     trade.add_argument("--duration", type=int, help="duration in minutes")
     trade.add_argument("--instrument-id", help="digital instrument_id from price stream")
-    trade.add_argument(
-        "--live-order",
-        action="store_true",
-        help="actually send the order (guards apply; PRACTICE first)",
-    )
-
     auto = sub.add_parser("auto", help="strategy auto loop")
     auto.add_argument("--asset")
     auto.add_argument("--trade-type", choices=["turbo", "binary", "digital", "margin"])
     auto.add_argument("--amount", type=float)
     auto.add_argument("--duration", type=int)
     auto.add_argument("--iterations", type=int, default=None)
-    auto.add_argument(
-        "--live",
-        action="store_true",
-        help="disable dry-run for this run (guards apply; PRACTICE first)",
-    )
     return parser
 
 
@@ -344,8 +312,8 @@ _MENU = [
     ("Probe capture (redacted frames)", "probe"),
     ("Assets list", "assets"),
     ("Balance", "balance"),
-    ("Dry-run trade preview", "trade"),
-    ("Auto trade (guards apply)", "auto"),
+    ("Manual trade (1 live order)", "trade"),
+    ("Auto trade (live orders, guards apply)", "auto"),
     ("Exit", None),
 ]
 
@@ -355,8 +323,8 @@ def _menu_args(command: str, env_file: str) -> argparse.Namespace:
     return argparse.Namespace(
         env_file=env_file, command=command, seconds=60.0,
         direction="call", asset=None, trade_type=None, amount=None,
-        duration=None, instrument_id=None, live_order=False,
-        iterations=None, live=False,
+        duration=None, instrument_id=None,
+        iterations=None,
     )
 
 
@@ -370,8 +338,9 @@ def interactive_menu(env_file: str = ".env", input_fn=input,
     actions that can change the balance (probe/balance/trade/auto),
     never on every loop iteration.  ``account_loader`` is injectable
     for tests.  Menu actions dispatch to the same cmd_* functions as
-    the CLI, so PRACTICE/dry-run defaults and REAL guards are never
-    bypassed.
+    the CLI, so the PRACTICE default and REAL guards are never
+    bypassed.  Menu trade/auto place live orders on the selected
+    account.
     """
     loader = account_loader or load_account_details
     snapshot: Optional[AccountSnapshot] = None
@@ -413,7 +382,6 @@ def interactive_menu(env_file: str = ".env", input_fn=input,
         if command == "trade":
             direction = input_fn("  direction call/put [call]: ").strip().lower()
             args.direction = direction if direction in ("call", "put") else "call"
-            args.live_order = False  # menu trade is dry-run preview only
         try:
             _COMMANDS[command](args)
         except (ConfigError, ClientError, orders.OrderError,

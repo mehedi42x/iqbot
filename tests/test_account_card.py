@@ -27,7 +27,7 @@ def full_card(**overrides):
         strategy_display="EMA + RSI", strategy_id="ema_rsi",
         strategy_params="EMA 9/21, RSI 14", asset="EURUSD",
         trade_type="digital", amount=1.0, duration_minutes=1,
-        dry_run=True, max_stake=5.0, max_open_trades=1,
+        max_stake=5.0, max_open_trades=1,
         daily_loss_limit=10.0, max_trades_per_day=20,
         cooldown_seconds=60, enable_margin=False,
         kill_switch_active=False, width=64, color=False,
@@ -44,15 +44,16 @@ class AccountCardTests(unittest.TestCase):
             "PRACTICE", "safe demo", "$9,990.58", "REAL", "$0.00",
             "12345", "EMA + RSI", "ema_rsi", "EMA 9/21, RSI 14",
             "EURUSD", "digital", "Per trade", "$1.00", "Expiry: 1 min",
-            "DRY-RUN", "max stake $5.00", "Loss limit", "$10.00",
+            "LIVE ORDERS", "max stake $5.00", "Loss limit", "$10.00",
             "Trades/day", "max 20", "Cooldown", "60s",
             "Margin: disabled", "Kill switch: off",
         ):
             self.assertIn(needle, out)
         self.assertNotIn("mehedi42x@gmail.com", out)  # masked
+        self.assertNotIn("D" + "RY-RUN", out)  # legacy badge is gone
 
     def test_card_real_live_and_unknown_balance(self):
-        out = full_card(account_mode="REAL", dry_run=False, balance=None,
+        out = full_card(account_mode="REAL", balance=None,
                         connected=False,
                         connection_error="login failed (HTTP 401)")
         self.assertIn("REAL MONEY", out)

@@ -6,7 +6,8 @@ install stays light).  Real environment variables win over ``.env`` values.
 
 Safety defaults are deliberate:
 * account mode defaults to PRACTICE,
-* dry-run defaults to ON (no order frame is ever sent),
+* orders are always sent live to the selected account (PRACTICE is
+  the safety - there is no simulation mode),
 * REAL trading requires two independent opt-ins
   (``IQ_ALLOW_REAL=true`` AND ``IQ_REAL_CONFIRM=I_UNDERSTAND_REAL_MONEY``).
 """
@@ -78,7 +79,6 @@ class Config:
     strategy: str = "ema_rsi"
     amount: float = 1.0
     duration_minutes: int = 1
-    dry_run: bool = True
     max_stake: float = 5.0
     max_open_trades: int = 1
     daily_loss_limit: float = 10.0
@@ -124,7 +124,6 @@ class Config:
             .replace("-", "_").replace(" ", "_"),
             amount=_as_float(get("IQ_AMOUNT"), 1.0),
             duration_minutes=_as_int(get("IQ_DURATION_MINUTES"), 1),
-            dry_run=_as_bool(get("IQ_DRY_RUN"), True),
             max_stake=_as_float(get("IQ_MAX_STAKE"), 5.0),
             max_open_trades=_as_int(get("IQ_MAX_OPEN_TRADES"), 1),
             daily_loss_limit=_as_float(get("IQ_DAILY_LOSS_LIMIT"), 10.0),
@@ -178,13 +177,14 @@ class Config:
         return self.account_mode == "REAL"
 
     def assert_trading_allowed(self) -> None:
-        """Hard guard checked before any non-dry-run order is sent.
+        """Hard guard checked before any order is sent.
 
-        REAL mode needs BOTH opt-ins; anything else refuses to trade.
-        Dry-run and PRACTICE never need the REAL opt-ins.
+        Orders are always live on the selected account.  PRACTICE
+        (demo money) is allowed; REAL needs BOTH opt-ins, anything
+        else refuses to trade.
         """
         self.validate()
-        if self.is_real and not self.dry_run:
+        if self.is_real:
             if not self.allow_real:
                 raise ConfigError(
                     "REAL account trading refused: set IQ_ALLOW_REAL=true "
@@ -221,7 +221,6 @@ class Config:
             "strategy": self.strategy,
             "amount": self.amount,
             "duration_minutes": self.duration_minutes,
-            "dry_run": self.dry_run,
             "max_stake": self.max_stake,
             "max_open_trades": self.max_open_trades,
             "daily_loss_limit": self.daily_loss_limit,

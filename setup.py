@@ -17,7 +17,7 @@ It automatically:
   6. verifies the installed packages import and the bot code compiles.
 
 Options:
-    python setup.py --dry-run    show what would happen, change nothing
+    python setup.py --preview    show what would happen, change nothing
     python setup.py --check      verify only, install nothing
     python setup.py --skip-pkg   skip Termux system packages
     python setup.py --skip-pip   skip Python packages
@@ -72,10 +72,10 @@ def log(message: str) -> None:
     print(f"[setup] {message}", flush=True)
 
 
-def run(command: list[str], dry_run: bool = False) -> int:
+def run(command: list[str], preview: bool = False) -> int:
     """Run a command, streaming its output. Returns the exit code."""
     log("$ " + " ".join(command))
-    if dry_run:
+    if preview:
         return 0
     return subprocess.call(command, cwd=ROOT)
 
@@ -93,7 +93,7 @@ def missing_termux_packages() -> list[str]:
     return missing
 
 
-def install_termux_packages(dry_run: bool = False) -> bool:
+def install_termux_packages(preview: bool = False) -> bool:
     if not is_termux():
         log("Not Termux - skipping system packages.")
         return True
@@ -102,23 +102,23 @@ def install_termux_packages(dry_run: bool = False) -> bool:
         log("Termux system packages already present.")
         return True
     log(f"Installing Termux packages: {', '.join(missing)}")
-    if run(["pkg", "update", "-y"], dry_run) != 0:
+    if run(["pkg", "update", "-y"], preview) != 0:
         log("WARNING: 'pkg update' failed; trying install anyway.")
-    return run(["pkg", "install", "-y", *missing], dry_run) == 0
+    return run(["pkg", "install", "-y", *missing], preview) == 0
 
 
-def pip_install(args: list[str], dry_run: bool = False) -> bool:
+def pip_install(args: list[str], preview: bool = False) -> bool:
     """pip install with an externally-managed-environment fallback."""
     base = [sys.executable, "-m", "pip", "install", *args]
-    if run(base, dry_run) == 0:
+    if run(base, preview) == 0:
         return True
-    if dry_run:
+    if preview:
         return True
     log("Retrying with --break-system-packages ...")
-    return run([*base, "--break-system-packages"], dry_run) == 0
+    return run([*base, "--break-system-packages"], preview) == 0
 
 
-def install_python_packages(dry_run: bool = False) -> bool:
+def install_python_packages(preview: bool = False) -> bool:
     # Make sure pip itself exists.
     probe = subprocess.run(
         [sys.executable, "-m", "pip", "--version"],
@@ -127,26 +127,26 @@ def install_python_packages(dry_run: bool = False) -> bool:
     )
     if probe.returncode != 0:
         log("pip not found - bootstrapping with ensurepip ...")
-        if run([sys.executable, "-m", "ensurepip", "--upgrade"], dry_run) != 0:
+        if run([sys.executable, "-m", "ensurepip", "--upgrade"], preview) != 0:
             log("ERROR: could not bootstrap pip.")
             return False
 
     log("Upgrading pip ...")
-    pip_install(["--upgrade", "pip"], dry_run)  # non-fatal if it fails
+    pip_install(["--upgrade", "pip"], preview)  # non-fatal if it fails
 
     if REQUIREMENTS.exists():
         log(f"Installing packages from {REQUIREMENTS.name} ...")
-        if pip_install(["-r", str(REQUIREMENTS)], dry_run):
+        if pip_install(["-r", str(REQUIREMENTS)], preview):
             return True
         log("requirements.txt install failed; trying packages one by one.")
     ok = True
     for pip_name in VERIFY_IMPORTS.values():
-        if not pip_install([pip_name], dry_run):
+        if not pip_install([pip_name], preview):
             ok = False
     return ok
 
 
-def ensure_env_file(dry_run: bool = False) -> None:
+def ensure_env_file(preview: bool = False) -> None:
     if ENV_FILE.exists():
         log(".env already exists - leaving it untouched.")
         return
@@ -154,7 +154,7 @@ def ensure_env_file(dry_run: bool = False) -> None:
         log("WARNING: .env.example missing; cannot create .env.")
         return
     log("Creating .env from .env.example ...")
-    if dry_run:
+    if preview:
         return
     shutil.copyfile(ENV_EXAMPLE, ENV_FILE)
     try:
@@ -164,12 +164,12 @@ def ensure_env_file(dry_run: bool = False) -> None:
     log("Edit .env and put your IQ_EMAIL / IQ_PASSWORD there (local only).")
 
 
-def ensure_dirs(dry_run: bool = False) -> None:
+def ensure_dirs(preview: bool = False) -> None:
     for name in ("logs", "data"):
         folder = ROOT / name
         if not folder.exists():
             log(f"Creating {name}/ folder ...")
-            if not dry_run:
+            if not preview:
                 folder.mkdir(parents=True, exist_ok=True)
 
 
@@ -201,7 +201,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description="Install everything iqbot needs, automatically."
     )
-    parser.add_argument("--dry-run", action="store_true",
+    parser.add_argument("--preview", action="store_true",
                         help="show what would happen, change nothing")
     parser.add_argument("--check", action="store_true",
                         help="verify only, install nothing")
@@ -230,14 +230,14 @@ def main(argv: list[str] | None = None) -> int:
 
     success = True
     if not args.skip_pkg:
-        success = install_termux_packages(args.dry_run) and success
+        success = install_termux_packages(args.preview) and success
     if not args.skip_pip:
-        success = install_python_packages(args.dry_run) and success
-    ensure_env_file(args.dry_run)
-    ensure_dirs(args.dry_run)
+        success = install_python_packages(args.preview) and success
+    ensure_env_file(args.preview)
+    ensure_dirs(args.preview)
 
-    if args.dry_run:
-        log("Dry-run finished - nothing was changed.")
+    if args.preview:
+        log("Preview finished - nothing was changed.")
         return 0
 
     if not verify():

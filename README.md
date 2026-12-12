@@ -17,7 +17,10 @@ Termux (Android) থেকে চালানোর জন্য হালকা
 > **ঝুঁকির সতর্কতা:** Binary/turbo/digital অপশন উচ্চ-ঝুঁকির। কোনো
 > স্ট্র্যাটেজিই লাভের গ্যারান্টি দেয় না — যেমন ৮০% পেআউটে শুধু
 > ব্রেক-ইভেনেই ৫৫.৬%-এর বেশি উইন-রেট লাগে। প্রথমে অবশ্যই
-> **PRACTICE (ডেমো)** অ্যাকাউন্ট আর dry-run দিয়ে যাচাই করো।
+> **PRACTICE (ডেমো)** অ্যাকাউন্ট দিয়ে যাচাই করো। মনে রাখো:
+> অর্ডার সবসময় সিলেক্ট করা অ্যাকাউন্টে **লাইভ** যাবে — কোনো
+> সিমুলেশন মোড নেই, PRACTICE-ই একমাত্র সেফটি। REAL-এ যেতে
+> ডাবল গার্ড (`IQ_ALLOW_REAL` + `IQ_REAL_CONFIRM`) লাগবেই।
 >
 > **Unofficial API:** IQ Option-এর কোনো অফিসিয়াল ট্রেডিং API নেই।
 > এই বট unofficial WebSocket প্রোটোকল ব্যবহার করে, যা যেকোনো সময়
@@ -29,7 +32,8 @@ Termux (Android) থেকে চালানোর জন্য হালকা
 
 - HTTPS লগইন → SSID → WebSocket, হার্টবিট/timeSync, অটো-রিকানেক্ট,
   সাবস্ক্রিপশন পুনরায় চালু
-- `PRACTICE` / `REAL` সুইচ — ডিফল্ট PRACTICE + dry-run ON।
+- `PRACTICE` / `REAL` সুইচ — ডিফল্ট PRACTICE। অর্ডার সবসময়
+  সিলেক্ট করা অ্যাকাউন্টে লাইভ যায় (সিমুলেশন মোড নেই)।
   REAL ট্রেডে দুটো আলাদা opt-in লাগে
   (`IQ_ALLOW_REAL=true` এবং `IQ_REAL_CONFIRM=I_UNDERSTAND_REAL_MONEY`)
 - যেকোনো কারেন্সি পেয়ার সিলেক্ট/বদলানো যায় (`IQ_ASSET=EURUSD` ইত্যাদি)।
@@ -48,7 +52,7 @@ Termux (Android) থেকে চালানোর জন্য হালকা
   কানেকশন অবস্থা, মাস্ক করা ইমেইল, PRACTICE/REAL মোড, ব্যালেন্স
   (অন্য মোডের ব্যালেন্সসহ), সিলেক্ট করা স্ট্র্যাটেজি ও প্যারামিটার,
   অ্যাসেট, ট্রেড টাইপ, প্রতি ট্রেডের অ্যামাউন্ট, এক্সপায়ারি,
-  dry-run/LIVE ব্যাজ, সব রিস্ক লিমিট, margin ও kill-switch অবস্থা।
+  LIVE ORDERS ব্যাজ, সব রিস্ক লিমিট, margin ও kill-switch অবস্থা।
   কার্ডের জন্য বট শুরুতে একবার লগইন করে শুধু ব্যালেন্স পড়ে
   ডিসকানেক্ট করে (কোনো অর্ডার যায় না); লগইন ব্যর্থ হলেও কার্ড
   ও মেনু দেখাবে, এররের কারণসহ
@@ -74,10 +78,11 @@ nano .env
 সিস্টেম প্যাকেজ (git, nano, ca-certificates), সব Python প্যাকেজ
 (`requirements.txt`), `.env` ফাইল তৈরি (আগেরটা থাকলে ছোঁবে না),
 `logs/`/`data/` ফোল্ডার, শেষে যাচাই। শুধু দেখতে চাইলে
-`python setup.py --dry-run`, যাচাই করতে `python setup.py --check`।
+`python setup.py --preview`, যাচাই করতে `python setup.py --check`।
 
 `.env`-এ নিজের `IQ_EMAIL` / `IQ_PASSWORD` বসাও। বাকি সেটিং আপাতত
-ডিফল্টই রাখো (`IQ_ACCOUNT_MODE=PRACTICE`, `IQ_DRY_RUN=true`)।
+ডিফল্টই রাখো (`IQ_ACCOUNT_MODE=PRACTICE`)। অর্ডার সবসময় লাইভ
+যাবে সিলেক্ট করা অ্যাকাউন্টে, তাই PRACTICE-এ থাকাটাই সেফটি।
 **`.env` কখনো commit করবে না, পাসওয়ার্ড কাউকে পাঠাবে না।**
 
 সবচেয়ে সহজ: শুধু `python bot.py` চালালে প্রথমেই উপরে
@@ -100,14 +105,11 @@ python bot.py probe --seconds 60
 python bot.py assets
 python bot.py balance
 
-# 4) একটা ম্যানুয়াল ট্রেডের dry-run প্রিভিউ (অর্ডার যাবে না)
+# 4) একটা ম্যানুয়াল ট্রেড — PRACTICE-এ লাইভ ডেমো অর্ডার যাবে
 python bot.py trade --direction call --asset EURUSD --trade-type turbo
 
-# 5) অটো লুপ dry-run (সিগন্যাল + জার্নাল, অর্ডার যাবে না)
+# 5) অটো লুপ — সিগন্যাল পেলেই PRACTICE-এ লাইভ অর্ডার
 python bot.py auto --iterations 20
-
-# 6) সব ঠিক থাকলে PRACTICE-এ ছোট স্টেকে আসল ডেমো অর্ডার
-python bot.py trade --direction call --live-order
 ```
 
 অটো লুপ থামাতে `Ctrl+C`, অথবা অন্য টার্মিনালে `touch STOP`
@@ -124,7 +126,7 @@ python bot.py trade --direction call --live-order
 - [ ] initialization রিপ্লাই থেকে asset catalog পার্স হচ্ছে
       (`python bot.py assets`-এ EURUSD-এর সঠিক ID/পেআউট)
 - [ ] balances রিপ্লাই থেকে PRACTICE `user_balance_id` ঠিকমতো বাছাই হচ্ছে
-- [ ] candle ডেটা আসছে, EMA/RSI সিগন্যাল তৈরি হচ্ছে (dry-run auto)
+- [ ] candle ডেটা আসছে, EMA/RSI সিগন্যাল তৈরি হচ্ছে (auto লুপ)
 - [ ] PRACTICE-এ $1 turbo অর্ডার accepted হচ্ছে, trade id ফিরছে
 - [ ] option-closed / position-changed ইভেন্টে রেজাল্ট + profit মিলছে
 - [ ] binary অর্ডার একইভাবে যাচাই
@@ -147,13 +149,18 @@ python bot.py trade --direction call --live-order
 | `IQ_STRATEGY` | `ema_rsi` | স্ট্র্যাটেজি আইডি (`strategy/` ফোল্ডার থেকে) |
 | `IQ_AMOUNT` | `1` | প্রতি ট্রেডের স্টেক |
 | `IQ_DURATION_MINUTES` | `1` | মেয়াদ (মিনিট) |
-| `IQ_DRY_RUN` | `true` | true হলে কোনো অর্ডারই যাবে না |
 | `IQ_MAX_STAKE` | `5` | স্টেকের সর্বোচ্চ সীমা |
 | `IQ_MAX_OPEN_TRADES` | `1` | একসাথে সর্বোচ্চ ওপেন ট্রেড |
 | `IQ_DAILY_LOSS_LIMIT` | `10` | দিনে এই পরিমাণ লস হলে লুপ থামবে |
 | `IQ_MAX_TRADES_PER_DAY` | `20` | দিনে সর্বোচ্চ ট্রেড সংখ্যা |
 | `IQ_COOLDOWN_SECONDS` | `60` | ট্রেডের মাঝে বিরতি |
 | `IQ_ENABLE_MARGIN` | `false` | margin যাচাইয়ের আগে চালু নয় |
+
+> অর্ডার সবসময় সিলেক্ট করা অ্যাকাউন্টে লাইভ যায়। PRACTICE হলো
+> ডেমো টাকা — সেটাই সেফটি। REAL অর্ডারের জন্য দুটো গার্ডই
+> (`IQ_ALLOW_REAL=true` এবং
+> `IQ_REAL_CONFIRM=I_UNDERSTAND_REAL_MONEY`) লাগবে, নইলে বট
+> অর্ডার পাঠাতে অস্বীকার করবে।
 
 ## টেস্ট
 

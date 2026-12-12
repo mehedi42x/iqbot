@@ -103,13 +103,13 @@ def _box(title: str, rows: Sequence[str], width: int,
 
 def status_panel(*, account_mode: str = "PRACTICE", asset: str = "EURUSD",
                  trade_type: str = "digital", amount: float = 1.0,
-                 dry_run: bool = True, balance: Optional[float] = None,
+                 balance: Optional[float] = None,
                  width: Optional[int] = None,
                  color: Optional[bool] = None) -> str:
-    """Color-coded status: green PRACTICE / red REAL, yellow dry-run."""
+    """Color-coded status: green PRACTICE / red REAL, LIVE ORDERS."""
     w = term_width(width)
     mode = account_mode.upper()
-    badge = "DRY-RUN (no order sent)" if dry_run else "LIVE ORDERS"
+    badge = "LIVE ORDERS"
     rows = [
         f"Account : {mode}" + ("  ● safe demo" if mode == "PRACTICE"
                                 else "  ● REAL MONEY"),
@@ -120,10 +120,10 @@ def status_panel(*, account_mode: str = "PRACTICE", asset: str = "EURUSD",
         rows.append(f"Balance : ${balance:,.2f}")
     accent = GREEN if mode == "PRACTICE" else RED
     panel = _box("STATUS", rows, w, color, accent=accent)
-    if dry_run:
-        panel += "\n" + paint(_fit("  ⚠ dry-run ON — signals only, "
-                                   "nothing is sent", w),
-                              YELLOW, color=color)
+    if mode == "REAL":
+        panel += "\n" + paint(_fit("  ⚠ REAL account + LIVE ORDERS — "
+                                   "real money at risk", w),
+                              BOLD, RED, color=color)
     return panel
 
 
@@ -170,7 +170,6 @@ def account_card(*, connected: Optional[bool] = None,
                  trade_type: str = "turbo",
                  amount: float = 1.0,
                  duration_minutes: int = 1,
-                 dry_run: bool = True,
                  max_stake: float = 5.0,
                  max_open_trades: int = 1,
                  daily_loss_limit: float = 10.0,
@@ -195,7 +194,7 @@ def account_card(*, connected: Optional[bool] = None,
         connection = "○ Not connected"
     else:
         connection = "○ Not connected"
-    badge = "DRY-RUN (no order sent)" if dry_run else "LIVE ORDERS"
+    badge = "LIVE ORDERS"
     rows = [
         f"Connection : {connection}",
     ]
@@ -235,11 +234,7 @@ def account_card(*, connected: Optional[bool] = None,
                else "off"))
     accent = GREEN if mode == "PRACTICE" else RED
     panel = _box("ACCOUNT DETAILS", rows, w, color, accent=accent)
-    if dry_run:
-        panel += "\n" + paint(_fit("  ⚠ dry-run ON — signals only, "
-                                   "nothing is sent", w),
-                              YELLOW, color=color)
-    elif mode == "REAL":
+    if mode == "REAL":
         panel += "\n" + paint(_fit("  ⚠ REAL account + LIVE ORDERS — "
                                    "real money at risk", w),
                               BOLD, RED, color=color)
