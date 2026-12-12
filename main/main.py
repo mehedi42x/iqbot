@@ -276,7 +276,7 @@ def cmd_backtest(args: argparse.Namespace) -> int:
     print(design.paint("  Backtest", design.BOLD, design.CYAN))
     days = getattr(args, "days", None)
     if not days:
-        raw = input("  কত দিনের backtest? (days, e.g. 7): ").strip()
+        raw = input("  How many days? (e.g. 7): ").strip()
         days = float(raw) if raw else 7
     client, broker = _connected_broker(config)
     try:
@@ -286,33 +286,41 @@ def cmd_backtest(args: argparse.Namespace) -> int:
         print(f"  {strategy.display_name} | {asset.symbol.removesuffix('-OP')} "
               f"({config.trade_type}) | {days:g} days")
 
-        def show(label):
-            def _progress(done, total):
-                import shutil
-                cols = shutil.get_terminal_size((40, 20)).columns
-                width = max(30, cols - len(label) - 4)
-                print("\r\033[K  " + label + " " +
-                      design.progress_bar(done, total, width=width),
-                      end="", flush=True)
-            return _progress
-
-        candles = broker.get_candles_range(
-            asset, strategy.candle_size_seconds, days,
-            progress=show("Downloading"))
-        print()
-        result = run_backtest(candles, strategy,
-                              payout_percent=asset.payout_percent or 86.0,
-                              amount=config.amount, config=config,
-                              progress=show("Testing    "))
-        print("\r\033[K", end="")
+        from rich.console import Console
+        from rich.progress import (BarColumn, Progress, TextColumn,
+                                   TimeElapsedColumn)
+        console = Console()
+        with Progress(TextColumn("  {task.description}"),
+                      BarColumn(bar_width=None),
+                      TextColumn("{task.percentage:>3.0f}%"),
+                      TimeElapsedColumn(), console=console,
+                      transient=True) as progress:
+            dl = progress.add_task("Downloading", total=100)
+            candles = broker.get_candles_range(
+                asset, strategy.candle_size_seconds, days,
+                progress=lambda d, t: progress.update(
+                    dl, completed=d / t * 100 if t else 100))
+            ts = progress.add_task("Testing    ", total=100)
+            result = run_backtest(
+                candles, strategy,
+                payout_percent=asset.payout_percent or 86.0,
+                amount=config.amount, config=config,
+                progress=lambda d, t: progress.update(
+                    ts, completed=d / t * 100 if t else 100))
         color = design.GREEN if result["profit"] >= 0 else design.RED
-        print(f"  Trades {result['trades']} | Wins {result['wins']} | "
-              f"Losses {result['losses']}")
-        print(f"  Win rate {result['win_rate']}% "
-              f"(breakeven {result['breakeven']}%)")
-        print(design.paint(
-            f"  Profit ${result['profit']:+.2f} "
-            f"@ ${config.amount:g}/trade", design.BOLD, color))
+        print(f"  Candles: {result['candles']}")
+        print(f"  Trades: {result['trades']}  Wins: {result['wins']}  "
+              f"Losses: {result['losses']}  Draws: {result['ties']}")
+        print(f"  Win rate: {result['win_rate']}%  "
+              f"Breakeven: {result['breakeven']}%")
+        print(f"  Best streak: {result['best_streak']} wins  "
+              f"Worst streak: {result['worst_streak']} losses")
+        print(f"  Max profit reached: ${result['max_profit']:+.2f}")
+        print(f"  Max loss reached: ${result['max_loss']:+.2f}")
+        print(f"  Max drawdown: ${result['max_drawdown']:.2f}")
+        print(f"  Max stake used: ${result['max_stake_used']:.2f}")
+        print(design.paint(f"  PnL: ${result['profit']:+.2f}",
+                           design.BOLD, color))
         return 0
     finally:
         client.close()
@@ -468,7 +476,7 @@ def interactive_menu(env_file: str = ".env", input_fn=input,
             refresh = True  # balance may have changed; refetch next loop
         if command in ("doctor", "assets", "balance", "backtest"):
             try:
-                input_fn("  Enter চাপো menu-তে ফিরতে...")
+                input_fn("  Press Enter to return to menu...")
             except (EOFError, KeyboardInterrupt):
                 pass
 

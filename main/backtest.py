@@ -15,6 +15,9 @@ def run_backtest(candles: list[Candle], strategy, payout_percent: float = 86.0,
     day = None
     day_trades = 0
     day_profit = 0.0
+    peak = trough = max_drawdown = 0.0
+    max_stake_used = amount
+    best_streak = worst_streak = streak = 0
     # Fresh strategy instance state per run if possible.
     try:
         strategy = type(strategy)()
@@ -47,14 +50,19 @@ def run_backtest(candles: list[Candle], strategy, payout_percent: float = 86.0,
             ties += 1
             continue
         day_trades += 1
+        max_stake_used = max(max_stake_used, stake)
         if (signal.direction == "call") == (exit_price > entry):
             wins += 1
+            streak = streak + 1 if streak > 0 else 1
+            best_streak = max(best_streak, streak)
             gain = stake * payout_percent / 100
             profit += gain
             day_profit += gain
             stake, step = amount, 0
         else:
             losses += 1
+            streak = streak - 1 if streak < 0 else -1
+            worst_streak = min(worst_streak, streak)
             profit -= stake
             day_profit -= stake
             if config is not None and config.martingale:
@@ -66,12 +74,22 @@ def run_backtest(candles: list[Candle], strategy, payout_percent: float = 86.0,
                     stake = stake * config.martingale_multiplier
             else:
                 stake = amount
+        peak = max(peak, profit)
+        trough = min(trough, profit)
+        max_drawdown = max(max_drawdown, peak - profit)
     total = wins + losses
     return {
         "trades": total, "wins": wins, "losses": losses, "ties": ties,
         "win_rate": round(wins / total * 100, 1) if total else 0.0,
         "profit": round(profit, 2),
         "breakeven": round(100 / (1 + payout_percent / 100), 2),
+        "max_profit": round(peak, 2),
+        "max_loss": round(trough, 2),
+        "max_drawdown": round(max_drawdown, 2),
+        "max_stake_used": round(max_stake_used, 2),
+        "best_streak": best_streak,
+        "worst_streak": abs(worst_streak),
+        "candles": len(candles),
     }
 
 
