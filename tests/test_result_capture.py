@@ -1,4 +1,4 @@
-"""Result capture: position-changed events + balance-delta fallback."""
+"""Result capture: position-changed events."""
 import time
 import unittest
 
@@ -42,16 +42,6 @@ class ResultCaptureTests(unittest.TestCase):
         self.assertIsNone(tracker.handle_event(event))
         self.assertEqual(tracker.open_count, 1)
 
-    def test_stale_balance_delta_fallback(self):
-        tracker = OrderTracker()
-        trade = tracker.register("444", make_request(),
-                                 placed_at=time.time() - 600)
-        trade.raw["balance_before"] = 9990.58
-        done = tracker.expire_stale(time.time(), 9991.42)
-        self.assertEqual(len(done), 1)
-        self.assertEqual(done[0].status, "won")
-        self.assertAlmostEqual(done[0].profit, 0.84)
-        self.assertEqual(tracker.open_count, 0)
 
 
 if __name__ == "__main__":

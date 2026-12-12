@@ -398,28 +398,16 @@ class ClientBroker:
         return False
 
     def poll_results(self) -> list[orders.OpenTrade]:
-        if self.tracker.open_count:
-            selected = select_balance(self.balances_info,
-                                      self.config.account_mode)
-            balance_now = selected.amount if selected else None
-            # Only fetch fresh balance when a trade may be stale.
-            for trade in list(self.tracker.open_trades.values()):
-                if time.time() > trade.placed_at \
-                        + trade.request.duration_minutes * 60:
-                    self.fetch_result_by_trade_id(trade.trade_id)
-            stale = any(
-                time.time() > t.placed_at
-                + t.request.duration_minutes * 60 + 90
-                for t in self.tracker.open_trades.values())
-            if stale:
-                try:
-                    self.fetch_balances(force_fresh=True)
-                    selected = select_balance(
-                        self.balances_info, self.config.account_mode)
-                    balance_now = selected.amount if selected else None
-                except Exception:
-                    pass
-                self.tracker.expire_stale(time.time(), balance_now)
+        """Result ONLY from the server, searched by collected trade ID.
+
+        No balance calculation: if the server record for this trade
+        ID has not arrived yet, the trade stays open and we keep
+        searching.  Accurate server data or nothing.
+        """
+        for trade in list(self.tracker.open_trades.values()):
+            if time.time() > trade.placed_at \
+                    + trade.request.duration_minutes * 60:
+                self.fetch_result_by_trade_id(trade.trade_id)
         return self.tracker.drain_finished()
 
     @property
