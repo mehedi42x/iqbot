@@ -550,13 +550,11 @@ class Trader:
             balance = self.refresh_balance(log=False)
             for trade in finished:
                 from datetime import datetime as _dt
-                self.log(design.trade_box(
-                    asset=trade.request.asset_symbol,
-                    direction=trade.request.direction,
-                    trade_id=trade.trade_id,
-                    time_text=_dt.fromtimestamp(trade.placed_at).strftime("%H:%M:%S"),
-                    result=trade.status, profit=trade.profit or 0.0,
-                    balance=balance))
+                self.log(design.trade_line(
+                    _dt.fromtimestamp(trade.placed_at).strftime("%H:%M:%S"),
+                    trade.request.asset_symbol,
+                    trade.request.direction,
+                    profit=trade.profit or 0.0, balance=balance))
         return finished
 
     def step(self) -> str:
@@ -645,10 +643,9 @@ class Trader:
             )
         )
         from datetime import datetime as _dt
-        self.log(design.trade_box(
-            asset=request.asset_symbol, direction=request.direction,
-            trade_id=trade_id,
-            time_text=_dt.now().strftime("%H:%M:%S")))
+        self.log(design.trade_line(
+            _dt.now().strftime("%H:%M:%S"), request.asset_symbol,
+            request.direction))
         self.refresh_balance(log=False)
         return f"placed {trade_id}"
 

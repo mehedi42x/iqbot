@@ -398,3 +398,19 @@ def trade_box(asset: str, direction: str, trade_id: str,
     bottom = "╰" + "─" * width + "╯"
     body = "\n".join("│ " + x.ljust(width - 1) + "│" for x in lines)
     return f"{top}\n{body}\n{bottom}"
+
+
+def trade_line(time_text: str, asset: str, direction: str,
+               profit: float | None = None,
+               balance: float | None = None) -> str:
+    """One clean line per trade. Green win, red loss."""
+    arrow = "▲" if direction == "call" else "▼"
+    if profit is None:
+        return f"{time_text} | {asset} {arrow} | loading..."
+    sign = "+" if profit > 0 else "-" if profit < 0 else ""
+    amount = f"{sign}${abs(profit):.2f}"
+    if colors_enabled():
+        color = GREEN if profit > 0 else RED if profit < 0 else YELLOW
+        amount = f"{color}{amount}{RESET}"
+    bal = f" | ${balance:,.2f}" if balance is not None else ""
+    return f"{time_text} | {asset} {arrow} | {amount}{bal}"
