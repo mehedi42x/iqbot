@@ -16,7 +16,9 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-from typing import Optional, Sequence
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any, Callable, Optional, Sequence
 
 from . import design, orders
 from .assets import AssetCatalog
@@ -24,8 +26,9 @@ from .client import ClientError, IQClient
 from .config import Config, ConfigError
 from .orders import TradeRequest
 from .probe import run_probe
-from .redact import redact
-from .trader import ClientBroker, Trader
+from .redact import redact, redact_text
+from .trader import ClientBroker, Trader, other_balance, select_balance
+from strategy import get_strategy
 
 
 def _load_config(args: argparse.Namespace) -> Config:
@@ -42,13 +45,111 @@ def _load_config(args: argparse.Namespace) -> Config:
     return config
 
 
+@dataclass
+class AccountSnapshot:
+    """Account details for the startup card (never holds secrets)."""
+
+    connected: bool = False
+    error: Optional[str] = None
+    balance: Optional[float] = None
+    currency: str = "USD"
+    other_mode: Optional[str] = None
+    other_balance: Optional[float] = None
+    other_currency: str = "USD"
+    user_balance_id: Optional[int] = None
+
+
+def load_account_details(config: Config) -> AccountSnapshot:
+    """Log in once, read balances, disconnect.  Read-only: no orders.
+
+    Any failure (missing credentials, login/connect/balance errors)
+    becomes a friendly snapshot error instead of an exception, so the
+    startup card + menu always show.
+    """
+    if not config.email or not config.password:
+        return AccountSnapshot(
+            error="credentials not set in .env (IQ_EMAIL/IQ_PASSWORD)")
+    client = IQClient(config)
+    try:
+        client.connect()
+        broker = ClientBroker(client, config)
+        balances = broker.fetch_balances()
+        selected = select_balance(balances, config.account_mode)
+        other = other_balance(balances, config.account_mode)
+        return AccountSnapshot(
+            connected=True,
+            balance=selected.amount if selected else None,
+            currency=selected.currency if selected else "USD",
+            other_mode=other.mode if other else None,
+            other_balance=other.amount if other else None,
+            other_currency=other.currency if other else "USD",
+            user_balance_id=(selected.user_balance_id if selected
+                             else broker.user_balance_id),
+        )
+    except Exception as exc:  # login/network/protocol: show, don't crash
+        return AccountSnapshot(error=redact_text(str(exc))[:300])
+    finally:
+        try:
+            client.close()
+        except Exception:
+            pass
+
+
+def _as_snapshot(value: Any) -> AccountSnapshot:
+    if isinstance(value, AccountSnapshot):
+        return value
+    if isinstance(value, dict):
+        known = {f for f in AccountSnapshot.__dataclass_fields__}
+        return AccountSnapshot(**{k: v for k, v in value.items()
+                                  if k in known})
+    return AccountSnapshot(error="account details unavailable")
+
+
+def _account_card(config: Config,
+                  snapshot: Optional[AccountSnapshot] = None) -> str:
+    snapshot = snapshot or AccountSnapshot(
+        error="balance not fetched yet")
+    try:
+        strategy = get_strategy(config.strategy)
+        display = getattr(strategy, "display_name", config.strategy)
+        params = getattr(strategy, "params_summary", "")
+    except Exception as exc:
+        display, params = config.strategy, str(exc)
+    return design.account_card(
+        connected=snapshot.connected,
+        connection_error=snapshot.error,
+        email=config.email,
+        account_mode=config.account_mode,
+        balance=snapshot.balance,
+        currency=snapshot.currency,
+        other_mode=snapshot.other_mode,
+        other_balance=snapshot.other_balance,
+        other_currency=snapshot.other_currency,
+        user_balance_id=snapshot.user_balance_id,
+        strategy_display=display,
+        strategy_id=config.strategy,
+        strategy_params=params,
+        asset=config.asset,
+        trade_type=config.trade_type,
+        amount=config.amount,
+        duration_minutes=config.duration_minutes,
+        dry_run=config.dry_run,
+        max_stake=config.max_stake,
+        max_open_trades=config.max_open_trades,
+        daily_loss_limit=config.daily_loss_limit,
+        max_trades_per_day=config.max_trades_per_day,
+        cooldown_seconds=config.cooldown_seconds,
+        enable_margin=config.enable_margin,
+        kill_switch_active=Path(config.kill_switch_file).exists(),
+    )
+
+
+
 def cmd_doctor(args: argparse.Namespace) -> int:
     config = _load_config(args)
     print(design.banner())
-    print(design.status_panel(
-        account_mode=config.account_mode, asset=config.asset,
-        trade_type=config.trade_type, amount=config.amount,
-        dry_run=config.dry_run))
+    print(_account_card(config, AccountSnapshot(
+        error="not fetched - doctor is offline, run python bot.py")))
     print(json.dumps(config.safe_summary(), indent=2))
     try:
         config.assert_trading_allowed()
@@ -178,7 +279,8 @@ def cmd_auto(args: argparse.Namespace) -> int:
         print(
             f"auto: asset={asset.symbol} id={asset.active_id} "
             f"type={config.trade_type} mode={config.account_mode} "
-            f"dry_run={config.dry_run} amount={config.amount}"
+            f"dry_run={config.dry_run} amount={config.amount} "
+            f"strategy={config.strategy}"
         )
         trader = Trader(config, broker, asset)
         status = trader.run(max_iterations=args.iterations)
@@ -258,19 +360,41 @@ def _menu_args(command: str, env_file: str) -> argparse.Namespace:
     )
 
 
-def interactive_menu(env_file: str = ".env", input_fn=input) -> int:
-    """Termux menu. Dispatches to the same cmd_* functions as the CLI,
-    so PRACTICE/dry-run defaults and REAL guards are never bypassed."""
+def interactive_menu(env_file: str = ".env", input_fn=input,
+                     account_loader: Optional[
+                         Callable[[Config], Any]] = None) -> int:
+    """Termux menu with the ACCOUNT DETAILS card at the top.
+
+    On startup the account details are loaded once (login + balances,
+    read-only, then disconnect) and cached; they are refreshed after
+    actions that can change the balance (probe/balance/trade/auto),
+    never on every loop iteration.  ``account_loader`` is injectable
+    for tests.  Menu actions dispatch to the same cmd_* functions as
+    the CLI, so PRACTICE/dry-run defaults and REAL guards are never
+    bypassed.
+    """
+    loader = account_loader or load_account_details
+    snapshot: Optional[AccountSnapshot] = None
+    refresh = True  # fetch once at startup, then only after actions
     while True:
         print(design.banner())
+        config: Optional[Config] = None
         try:
             config = Config.from_env(env_file=env_file)
-            print(design.status_panel(
-                account_mode=config.account_mode, asset=config.asset,
-                trade_type=config.trade_type, amount=config.amount,
-                dry_run=config.dry_run))
         except Exception as exc:  # config problems shown, menu still works
             print(design.warning(f"config: {exc}"))
+        if config is not None:
+            if refresh:
+                if config.email and config.password:
+                    print(design.info("connecting to load account "
+                                      "details..."))
+                try:
+                    snapshot = _as_snapshot(loader(config))
+                except Exception as exc:  # loader must never crash menu
+                    snapshot = AccountSnapshot(
+                        error=redact_text(str(exc))[:300])
+                refresh = False
+            print(_account_card(config, snapshot))
         print(design.menu([label for label, _ in _MENU]))
         try:
             choice = input_fn(design.paint("  iqbot> ", design.BOLD,
@@ -292,10 +416,13 @@ def interactive_menu(env_file: str = ".env", input_fn=input) -> int:
             args.live_order = False  # menu trade is dry-run preview only
         try:
             _COMMANDS[command](args)
-        except (ConfigError, ClientError, orders.OrderError, KeyError) as exc:
+        except (ConfigError, ClientError, orders.OrderError,
+                KeyError, ValueError) as exc:
             print(design.error(str(exc)))
         except KeyboardInterrupt:
             print(design.warning("stopped by user"))
+        if command in ("probe", "balance", "trade", "auto"):
+            refresh = True  # balance may have changed; refetch next loop
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
@@ -305,11 +432,19 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         if sys.stdin.isatty() and sys.stdout.isatty():
             return interactive_menu(env_file=args.env_file)
         print(design.banner())
+        try:
+            config = Config.from_env(env_file=args.env_file)
+            print(_account_card(config, AccountSnapshot(
+                error="not fetched - non-interactive run, "
+                      "open in Termux: python bot.py")))
+        except Exception as exc:
+            print(design.warning(f"config: {exc}"))
         parser.print_help()
         return 0
     try:
         return _COMMANDS[args.command](args)
-    except (ConfigError, ClientError, orders.OrderError, KeyError) as exc:
+    except (ConfigError, ClientError, orders.OrderError,
+            KeyError, ValueError) as exc:
         print(design.error(str(exc)), file=sys.stderr)
         return 2
     except KeyboardInterrupt:

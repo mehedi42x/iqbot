@@ -52,3 +52,15 @@ def redact_text(text: str) -> str:
     for pattern in _TEXT_PATTERNS:
         result = pattern.sub(lambda m: f"{m.group(1)}{m.group(2)}{REDACTED}", result)
     return result
+
+
+def mask_email(email: str) -> str:
+    """Mask an email for display: mehedi42x@gmail.com -> me***@gmail.com."""
+    email = (email or "").strip()
+    if not email:
+        return "(not set)"
+    if "@" not in email:
+        return email[:2] + "***" if len(email) > 2 else "***"
+    local, _, domain = email.partition("@")
+    shown = local[:2] if len(local) > 2 else local[:1]
+    return f"{shown}***@{domain}"

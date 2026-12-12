@@ -24,7 +24,7 @@ from .orders import OrderTracker, TradeRequest
 from .redact import redact
 from .risk import RiskBlocked, RiskManager
 from strategy.base import Candle, Strategy
-from strategy.ema_rsi import EmaRsiStrategy
+from strategy import get_strategy
 
 
 class Broker(Protocol):
@@ -40,6 +40,84 @@ class Broker(Protocol):
         ...
 
 
+@dataclass
+class BalanceInfo:
+    """One parsed balance row (defensive: server spellings vary)."""
+
+    mode: str  # PRACTICE | REAL | "" when unrecognised
+    amount: Optional[float] = None
+    currency: str = "USD"
+    user_balance_id: Optional[int] = None
+
+
+def _balance_mode(row: dict) -> str:
+    raw = " ".join(
+        str(row.get(key) or "")
+        for key in ("type", "account_type", "kind", "name", "mode")
+    ).upper()
+    if "PRACTICE" in raw or "DEMO" in raw or "TEST" in raw:
+        return "PRACTICE"
+    if "REAL" in raw:
+        return "REAL"
+    return ""
+
+
+def parse_balances(balances: Any) -> list[BalanceInfo]:
+    """Parse raw balance rows; unknown shapes are skipped, never guessed."""
+    if isinstance(balances, dict):
+        balances = list(balances.values())
+    parsed: list[BalanceInfo] = []
+    for row in balances if isinstance(balances, list) else []:
+        if not isinstance(row, dict):
+            continue
+        amount = None
+        for key in ("amount", "balance", "value", "available", "total"):
+            value = row.get(key)
+            if isinstance(value, (int, float)):
+                amount = float(value)
+                break
+            if isinstance(value, str):
+                try:
+                    amount = float(value)
+                    break
+                except ValueError:
+                    continue
+        bid = None
+        for key in ("id", "user_balance_id", "balance_id"):
+            if row.get(key) is not None:
+                try:
+                    bid = int(row[key])
+                except (TypeError, ValueError):
+                    bid = None
+                break
+        currency = str(
+            row.get("currency") or row.get("currency_code") or "USD"
+        ).upper()
+        parsed.append(BalanceInfo(
+            mode=_balance_mode(row), amount=amount,
+            currency=currency, user_balance_id=bid,
+        ))
+    return parsed
+
+
+def select_balance(balances: Any, mode: str) -> Optional[BalanceInfo]:
+    """Balance matching *mode* (PRACTICE/REAL), or None."""
+    wanted = (mode or "").upper()
+    for info in parse_balances(balances):
+        if info.mode == wanted:
+            return info
+    return None
+
+
+def other_balance(balances: Any, mode: str) -> Optional[BalanceInfo]:
+    """The opposite mode's balance (e.g. REAL while PRACTICE is active)."""
+    wanted = (mode or "").upper()
+    for info in parse_balances(balances):
+        if info.mode and info.mode != wanted:
+            return info
+    return None
+
+
 class ClientBroker:
     """IQClient-backed broker.  All wire shapes UNVERIFIED (protocol.py)."""
 
@@ -49,6 +127,7 @@ class ClientBroker:
         self.tracker = OrderTracker()
         self.user_balance_id: Optional[int] = None
         self.catalog = AssetCatalog()
+        self.balances_info: list[BalanceInfo] = []
         previous = client.on_event
 
         def _on_event(event: protocol.Event) -> None:
@@ -72,15 +151,10 @@ class ClientBroker:
         if isinstance(balances, dict):
             balances = list(balances.values())
         # Pick the balance matching the configured account mode.
-        wanted = self.config.account_mode.upper()
-        for balance in balances if isinstance(balances, list) else []:
-            if not isinstance(balance, dict):
-                continue
-            kind = str(balance.get("type") or balance.get("account_type") or "").upper()
-            if wanted in kind or (wanted == "PRACTICE" and "PRACTICE" in kind):
-                bid = balance.get("id") or balance.get("user_balance_id")
-                if bid is not None:
-                    self.user_balance_id = int(bid)
+        self.balances_info = parse_balances(balances)
+        selected = select_balance(balances, self.config.account_mode)
+        if selected is not None and selected.user_balance_id is not None:
+            self.user_balance_id = selected.user_balance_id
         return balances if isinstance(balances, list) else []
 
     def get_candles(self, asset: Asset, size_seconds: int, count: int) -> list[Candle]:
@@ -188,7 +262,7 @@ class Trader:
         self.config = config
         self.broker = broker
         self.asset = asset
-        self.strategy = strategy or EmaRsiStrategy()
+        self.strategy = strategy or get_strategy(config.strategy)
         self.risk = risk or RiskManager(config)
         self.journal = journal or TradeJournal()
         self.candle_size_seconds = candle_size_seconds

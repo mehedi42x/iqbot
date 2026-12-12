@@ -17,7 +17,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Mapping, Optional
 
-from .redact import REDACTED
+from .redact import REDACTED, mask_email
 
 REAL_CONFIRM_PHRASE = "I_UNDERSTAND_REAL_MONEY"
 ACCOUNT_MODES = ("PRACTICE", "REAL")
@@ -75,6 +75,7 @@ class Config:
     real_confirm: str = ""
     asset: str = "EURUSD"
     trade_type: str = "turbo"
+    strategy: str = "ema_rsi"
     amount: float = 1.0
     duration_minutes: int = 1
     dry_run: bool = True
@@ -119,6 +120,8 @@ class Config:
             real_confirm=(get("IQ_REAL_CONFIRM") or "").strip(),
             asset=(get("IQ_ASSET") or "EURUSD").strip().upper(),
             trade_type=(get("IQ_TRADE_TYPE") or "turbo").strip().lower(),
+            strategy=(get("IQ_STRATEGY") or "ema_rsi").strip().lower()
+            .replace("-", "_").replace(" ", "_"),
             amount=_as_float(get("IQ_AMOUNT"), 1.0),
             duration_minutes=_as_int(get("IQ_DURATION_MINUTES"), 1),
             dry_run=_as_bool(get("IQ_DRY_RUN"), True),
@@ -147,6 +150,13 @@ class Config:
         if self.trade_type not in TRADE_TYPES:
             raise ConfigError(
                 f"IQ_TRADE_TYPE must be one of {TRADE_TYPES}, got {self.trade_type!r}"
+            )
+        from strategy import available_strategies
+
+        if self.strategy not in available_strategies():
+            raise ConfigError(
+                f"unknown strategy {self.strategy!r} (IQ_STRATEGY); "
+                f"available strategies: {', '.join(available_strategies())}"
             )
         if self.amount <= 0:
             raise ConfigError("IQ_AMOUNT must be positive")
@@ -201,13 +211,14 @@ class Config:
     def safe_summary(self) -> dict[str, object]:
         """Config summary safe to print: secrets masked, never revealed."""
         return {
-            "email": self.email or "(not set)",
+            "email": mask_email(self.email),
             "password": REDACTED if self.password else "(not set)",
             "account_mode": self.account_mode,
             "allow_real": self.allow_real,
             "real_confirm_set": self.real_confirm == REAL_CONFIRM_PHRASE,
             "asset": self.asset,
             "trade_type": self.trade_type,
+            "strategy": self.strategy,
             "amount": self.amount,
             "duration_minutes": self.duration_minutes,
             "dry_run": self.dry_run,

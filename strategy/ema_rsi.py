@@ -52,6 +52,7 @@ class EmaRsiStrategy:
     in a healthy (not overbought) band -> call; mirror image -> put."""
 
     name = "ema_rsi"
+    display_name = "EMA + RSI"
 
     def __init__(
         self,
@@ -66,6 +67,10 @@ class EmaRsiStrategy:
         self.rsi_period = rsi_period
         self.rsi_call_band = rsi_call_band
         self.rsi_put_band = rsi_put_band
+
+    @property
+    def params_summary(self) -> str:
+        return f"EMA {self.fast_period}/{self.slow_period}, RSI {self.rsi_period}"
 
     @property
     def min_candles(self) -> int:

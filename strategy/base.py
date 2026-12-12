@@ -45,6 +45,11 @@ class Signal:
 
 class Strategy(Protocol):
     name: str
+    display_name: str
+
+    @property
+    def params_summary(self) -> str:
+        ...
 
     def signal(self, candles: Sequence[Candle]) -> Optional[Signal]:
         ...

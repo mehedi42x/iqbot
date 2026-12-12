@@ -11,6 +11,8 @@ import shutil
 import sys
 from typing import Iterable, Optional, Sequence
 
+from .redact import mask_email
+
 RESET = "\033[0m"
 BOLD = "\033[1m"
 DIM = "\033[2m"
@@ -122,6 +124,125 @@ def status_panel(*, account_mode: str = "PRACTICE", asset: str = "EURUSD",
         panel += "\n" + paint(_fit("  ⚠ dry-run ON — signals only, "
                                    "nothing is sent", w),
                               YELLOW, color=color)
+    return panel
+
+
+def _money(amount: Optional[float], currency: str = "USD") -> str:
+    if amount is None:
+        return "unknown - not fetched"
+    code = (currency or "USD").upper()
+    if code == "USD":
+        return f"${amount:,.2f} USD"
+    return f"{amount:,.2f} {code}"
+
+
+def _wrap(text: str, width: int) -> list[str]:
+    """Word-wrap plain text to width (for long error reasons)."""
+    words = text.split()
+    if not words:
+        return [""]
+    lines, current = [], words[0]
+    for word in words[1:]:
+        if len(current) + 1 + len(word) <= width:
+            current += " " + word
+        else:
+            lines.append(current)
+            current = word
+    lines.append(current)
+    return lines
+
+
+def account_card(*, connected: Optional[bool] = None,
+                 connection_error: Optional[str] = None,
+                 connection_label: Optional[str] = None,
+                 email: str = "",
+                 account_mode: str = "PRACTICE",
+                 balance: Optional[float] = None,
+                 currency: str = "USD",
+                 other_mode: Optional[str] = None,
+                 other_balance: Optional[float] = None,
+                 other_currency: str = "USD",
+                 user_balance_id: Optional[object] = None,
+                 strategy_display: str = "EMA + RSI",
+                 strategy_id: str = "ema_rsi",
+                 strategy_params: str = "",
+                 asset: str = "EURUSD",
+                 trade_type: str = "turbo",
+                 amount: float = 1.0,
+                 duration_minutes: int = 1,
+                 dry_run: bool = True,
+                 max_stake: float = 5.0,
+                 max_open_trades: int = 1,
+                 daily_loss_limit: float = 10.0,
+                 max_trades_per_day: int = 20,
+                 cooldown_seconds: int = 60,
+                 enable_margin: bool = False,
+                 kill_switch_active: Optional[bool] = None,
+                 width: Optional[int] = None,
+                 color: Optional[bool] = None) -> str:
+    """Rich ACCOUNT DETAILS card shown at the top on startup.
+
+    Presentation only: every value is passed in by main/main.py.
+    Email is masked here; password/SSID are never accepted as input.
+    """
+    w = term_width(width)
+    mode = (account_mode or "PRACTICE").upper()
+    if connection_label:
+        connection = connection_label
+    elif connected:
+        connection = "● Connected"
+    elif connection_error:
+        connection = "○ Not connected"
+    else:
+        connection = "○ Not connected"
+    badge = "DRY-RUN (no order sent)" if dry_run else "LIVE ORDERS"
+    rows = [
+        f"Connection : {connection}",
+    ]
+    if connection_error:
+        for line in _wrap(str(connection_error), max(16, w - 8)):
+            rows.append(f"  ↳ {line}")
+    rows += [
+        f"Email      : {mask_email(email)}",
+        f"Account    : {mode}"
+        + ("  ● safe demo" if mode == "PRACTICE" else "  ● REAL MONEY"),
+        f"Balance    : {_money(balance, currency)}",
+    ]
+    if other_mode:
+        rows.append(
+            f"{other_mode.upper():<11}: {_money(other_balance, other_currency)}")
+    if user_balance_id is not None:
+        rows.append(f"Balance ID : {user_balance_id}")
+    rows += [
+        f"Strategy   : {strategy_display} ({strategy_id})",
+    ]
+    if strategy_params:
+        rows.append(f"Params     : {strategy_params}")
+    rows += [
+        f"Asset      : {asset}   Type: {trade_type}",
+        f"Per trade  : ${amount:.2f}   Expiry: {duration_minutes} min",
+        f"Mode       : {badge}",
+        f"Risk       : max stake ${max_stake:.2f}, open {max_open_trades}",
+        f"Loss limit : ${daily_loss_limit:.2f} / day",
+        f"Trades/day : max {max_trades_per_day}",
+        f"Cooldown   : {cooldown_seconds}s   "
+        f"Margin: {'enabled' if enable_margin else 'disabled'}",
+    ]
+    if kill_switch_active is not None:
+        rows.append(
+            "Kill switch: "
+            + ("ACTIVE (STOP file) - auto stopped" if kill_switch_active
+               else "off"))
+    accent = GREEN if mode == "PRACTICE" else RED
+    panel = _box("ACCOUNT DETAILS", rows, w, color, accent=accent)
+    if dry_run:
+        panel += "\n" + paint(_fit("  ⚠ dry-run ON — signals only, "
+                                   "nothing is sent", w),
+                              YELLOW, color=color)
+    elif mode == "REAL":
+        panel += "\n" + paint(_fit("  ⚠ REAL account + LIVE ORDERS — "
+                                   "real money at risk", w),
+                              BOLD, RED, color=color)
     return panel
 
 

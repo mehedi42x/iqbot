@@ -42,7 +42,16 @@ Termux (Android) থেকে চালানোর জন্য হালকা
 - Margin: আলাদা ইন্টারফেস, `IQ_ENABLE_MARGIN=false` ডিফল্টে বন্ধ
 - রিস্ক গার্ড: max stake, max open trades, daily loss limit,
   max trades/day, duplicate-order block, kill-switch (`STOP` ফাইল)
-- স্ট্র্যাটেজি প্লাগইন: শুরুতে EMA crossover + RSI filter
+- স্ট্র্যাটেজি প্লাগইন: `IQ_STRATEGY` দিয়ে সিলেক্ট করা যায়
+  (শুরুতে `ema_rsi` = EMA crossover + RSI filter)
+- `python bot.py` চালালেই সবার উপরে **ACCOUNT DETAILS কার্ড**:
+  কানেকশন অবস্থা, মাস্ক করা ইমেইল, PRACTICE/REAL মোড, ব্যালেন্স
+  (অন্য মোডের ব্যালেন্সসহ), সিলেক্ট করা স্ট্র্যাটেজি ও প্যারামিটার,
+  অ্যাসেট, ট্রেড টাইপ, প্রতি ট্রেডের অ্যামাউন্ট, এক্সপায়ারি,
+  dry-run/LIVE ব্যাজ, সব রিস্ক লিমিট, margin ও kill-switch অবস্থা।
+  কার্ডের জন্য বট শুরুতে একবার লগইন করে শুধু ব্যালেন্স পড়ে
+  ডিসকানেক্ট করে (কোনো অর্ডার যায় না); লগইন ব্যর্থ হলেও কার্ড
+  ও মেনু দেখাবে, এররের কারণসহ
 - প্রতিটা ট্রেডের জার্নাল: `data/trades.jsonl`
 - Probe মোড: পাসওয়ার্ড/SSID বাদ দিয়ে (redacted) WebSocket ফ্রেম
   `logs/probe-*.jsonl`-এ সেভ করে, যাতে নিরাপদে শেয়ার করে
@@ -71,9 +80,11 @@ nano .env
 ডিফল্টই রাখো (`IQ_ACCOUNT_MODE=PRACTICE`, `IQ_DRY_RUN=true`)।
 **`.env` কখনো commit করবে না, পাসওয়ার্ড কাউকে পাঠাবে না।**
 
-সবচেয়ে সহজ: শুধু `python bot.py` চালালে সুন্দর Termux মেনু
-আসবে (banner, status panel, numbered menu) — সেখান থেকেই সব
-কাজ করা যায়। অথবা ধাপে ধাপে কমান্ড দিয়েও চালানো যায়:
+সবচেয়ে সহজ: শুধু `python bot.py` চালালে প্রথমেই উপরে
+ACCOUNT DETAILS কার্ড (ব্যালেন্স, মোড, স্ট্র্যাটেজি, প্রতি ট্রেডের
+অ্যামাউন্টসহ সবকিছু), তার নিচে সুন্দর Termux মেনু আসবে —
+সেখান থেকেই সব কাজ করা যায়। Balance/Auto/Trade/Probe চালানোর
+পর কার্ডের ব্যালেন্স নিজে নিজে রিফ্রেশ হবে। অথবা ধাপে ধাপে কমান্ড দিয়েও চালানো যায়:
 
 ```sh
 # 0) ইন্টার‌্যাক্টিভ মেনু
@@ -133,6 +144,7 @@ python bot.py trade --direction call --live-order
 | `IQ_REAL_CONFIRM` | — | REAL-এর দ্বিতীয় opt-in: `I_UNDERSTAND_REAL_MONEY` |
 | `IQ_ASSET` | `EURUSD` | যেকোনো পেয়ার, যেমন `GBPUSD`, `EURUSD-OTC` |
 | `IQ_TRADE_TYPE` | `turbo` | `turbo` / `binary` / `digital` / `margin` |
+| `IQ_STRATEGY` | `ema_rsi` | স্ট্র্যাটেজি আইডি (`strategy/` ফোল্ডার থেকে) |
 | `IQ_AMOUNT` | `1` | প্রতি ট্রেডের স্টেক |
 | `IQ_DURATION_MINUTES` | `1` | মেয়াদ (মিনিট) |
 | `IQ_DRY_RUN` | `true` | true হলে কোনো অর্ডারই যাবে না |

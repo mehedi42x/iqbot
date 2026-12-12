@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from main import design  # noqa: E402
-from main.main import interactive_menu, main  # noqa: E402
+from main.main import AccountSnapshot, interactive_menu, main  # noqa: E402
 
 
 class TestDesign(unittest.TestCase):
@@ -69,7 +69,11 @@ class TestEntry(unittest.TestCase):
         inputs = iter(["7"])
         buf = io.StringIO()
         with redirect_stdout(buf):
-            code = interactive_menu(input_fn=lambda prompt="": next(inputs))
+            code = interactive_menu(
+                env_file="nonexistent.env",
+                input_fn=lambda prompt="": next(inputs),
+                account_loader=lambda config: AccountSnapshot(
+                    error="credentials not set in .env"))
         self.assertEqual(code, 0)
         self.assertIn("MENU", buf.getvalue())
 
