@@ -5,7 +5,7 @@ from strategy.base import Candle
 
 
 def run_backtest(candles: list[Candle], strategy, payout_percent: float = 86.0,
-                 amount: float = 1.0) -> dict:
+                 amount: float = 1.0, progress=None) -> dict:
     wins = losses = ties = 0
     profit = 0.0
     # Fresh strategy instance state per run if possible.
@@ -15,6 +15,8 @@ def run_backtest(candles: list[Candle], strategy, payout_percent: float = 86.0,
         pass
     warmup = max(100, getattr(strategy, "min_candles", 100))
     for i in range(warmup, len(candles) - 1):
+        if progress and i % 200 == 0:
+            progress(i - warmup, max(1, len(candles) - warmup))
         window = candles[max(0, i - 199):i + 2]
         signal = strategy.signal(window)
         if signal is None:

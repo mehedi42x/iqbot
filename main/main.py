@@ -282,21 +282,33 @@ def cmd_backtest(args: argparse.Namespace) -> int:
         catalog = broker.fetch_catalog()
         asset = catalog.require(config.asset, config.trade_type)
         strategy = get_strategy(config.strategy)
-        print(f"  Backtest: {strategy.display_name} | {asset.symbol} "
+        print(design.paint("  Backtest", design.BOLD, design.CYAN))
+        print(f"  {strategy.display_name} | {asset.symbol} "
               f"({config.trade_type}) | {days:g} days")
-        print("  downloading candles...")
+
+        def show(label):
+            def _progress(done, total):
+                print("\r\033[K  " + label + " " + design.progress_bar(done, total),
+                      end="", flush=True)
+            return _progress
+
         candles = broker.get_candles_range(
-            asset, strategy.candle_size_seconds, days)
-        print(f"  {len(candles)} candles downloaded")
+            asset, strategy.candle_size_seconds, days,
+            progress=show("Downloading"))
+        print()
         result = run_backtest(candles, strategy,
                               payout_percent=asset.payout_percent or 86.0,
-                              amount=config.amount)
-        print(f"  Trades: {result['trades']}  Wins: {result['wins']}  "
-              f"Losses: {result['losses']}")
-        print(f"  Win rate: {result['win_rate']}%  "
+                              amount=config.amount,
+                              progress=show("Testing    "))
+        print("\r\033[K", end="")
+        color = design.GREEN if result["profit"] >= 0 else design.RED
+        print(f"  Trades {result['trades']} | Wins {result['wins']} | "
+              f"Losses {result['losses']}")
+        print(f"  Win rate {result['win_rate']}% "
               f"(breakeven {result['breakeven']}%)")
-        print(f"  Profit @ ${config.amount:g}/trade: "
-              f"${result['profit']:+.2f}")
+        print(design.paint(
+            f"  Profit ${result['profit']:+.2f} "
+            f"@ ${config.amount:g}/trade", design.BOLD, color))
         return 0
     finally:
         client.close()

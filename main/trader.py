@@ -40,7 +40,7 @@ class Broker(Protocol):
         ...
 
     def get_candles_range(self, asset: Asset, size_seconds: int,
-                          days: float) -> list[Candle]:
+                          days: float, progress=None) -> list[Candle]:
         """Download historical candles for backtest, chunk by chunk."""
         import time as _time
         total = int(days * 86400 / size_seconds)
@@ -60,6 +60,8 @@ class Broker(Protocol):
                 break
             for candle in batch:
                 rows[candle.timestamp] = candle
+            if progress:
+                progress(min(len(rows), total), total)
             oldest = min(c.timestamp for c in batch)
             if oldest >= end:
                 break
@@ -350,7 +352,7 @@ class ClientBroker:
         return sorted(candles, key=lambda c: c.timestamp)
 
     def get_candles_range(self, asset: Asset, size_seconds: int,
-                          days: float) -> list[Candle]:
+                          days: float, progress=None) -> list[Candle]:
         """Download historical candles for backtest, chunk by chunk."""
         import time as _time
         total = int(days * 86400 / size_seconds)
@@ -370,6 +372,8 @@ class ClientBroker:
                 break
             for candle in batch:
                 rows[candle.timestamp] = candle
+            if progress:
+                progress(min(len(rows), total), total)
             oldest = min(c.timestamp for c in batch)
             if oldest >= end:
                 break

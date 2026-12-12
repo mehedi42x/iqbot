@@ -463,3 +463,4 @@ class connecting:
         if colors_enabled():
             print("\r" + " " * 24 + "\r", end="", flush=True)
         return False
+

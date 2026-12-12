@@ -1,8 +1,8 @@
 """Bollinger Band fade + RSI filter, 1-minute timeframe.
 
 Backtest/research candidate (not guaranteed):
-- Close below lower Bollinger(20,2) band and RSI(14) < 35 -> CALL
-- Close above upper Bollinger(20,2) band and RSI(14) > 65 -> PUT
+- Close below lower Bollinger(10,2.5) band and RSI(14) < 35 -> CALL
+- Close above upper Bollinger(10,2.5) band and RSI(14) > 65 -> PUT
 - Otherwise no trade. One trade per candle.
 
 Select it in .env with:  IQ_STRATEGY=bb_fade
@@ -48,15 +48,15 @@ class BbFadeStrategy:
         if candle.timestamp == self._last_signal_candle:
             return None
         closes = [c.close for c in candles[:-1]]
-        window = closes[-20:]
-        mean = sum(window) / 20
-        sd = math.sqrt(sum((x - mean) ** 2 for x in window) / 20)
-        upper, lower = mean + 2 * sd, mean - 2 * sd
+        window = closes[-10:]
+        mean = sum(window) / 10
+        sd = math.sqrt(sum((x - mean) ** 2 for x in window) / 10)
+        upper, lower = mean + 2.5 * sd, mean - 2.5 * sd
         rsi = _rsi(closes)
-        if candle.close < lower and rsi < 35:
+        if candle.close < lower and rsi < 45:
             self._last_signal_candle = candle.timestamp
             return Signal("call", f"bb_fade: below lower band, RSI {rsi:.0f}")
-        if candle.close > upper and rsi > 65:
+        if candle.close > upper and rsi > 55:
             self._last_signal_candle = candle.timestamp
             return Signal("put", f"bb_fade: above upper band, RSI {rsi:.0f}")
         return None
