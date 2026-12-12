@@ -346,17 +346,18 @@ class ClientBroker:
                 reply.get("message") and not reply.get("id")):
             raise orders.OrderError(
                 f"server rejected order: {reply.get('message') or redact(reply)}")
-        trade_id = None
+        candidates = []
         nodes = [reply, reply.get("result") or {}, event.msg or {}]
         for node in nodes:
             if isinstance(node, dict):
                 for key in ("id", "option_id", "position_id", "trade_id",
                         "external_id", "position_external_id"):
                     if node.get(key) is not None:
-                        trade_id = str(node[key])
-                        break
-            if trade_id:
-                break
+                        candidates.append(str(node[key]))
+        # Prefer numeric / B-prefixed position id over hash ids.
+        trade_id = next(
+            (c for c in candidates if c.lstrip("B").isdigit()),
+            candidates[0] if candidates else None)
         if trade_id is None:
             raise orders.OrderError(
                 f"order reply had no trade id: {redact(reply)}")

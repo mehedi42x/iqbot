@@ -325,6 +325,12 @@ class OrderTracker:
                 }
                 self.open_trades[trade_id] = trade
                 return None
+            # Some records put total returned (stake+profit) in the
+            # profit field: 1.86 on a $1 86% win means +0.86 profit.
+            if profit > trade.request.amount and trade.request.payout_percent:
+                expected = trade.request.amount * trade.request.payout_percent / 100.0
+                if abs((profit - trade.request.amount) - expected) < 0.02:
+                    profit = profit - trade.request.amount
             trade.profit = profit
             trade.status = "won" if profit > 0 else "lost" if profit < 0 else "draw"
         self.finished.append(trade)
