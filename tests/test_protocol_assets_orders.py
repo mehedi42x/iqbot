@@ -133,7 +133,7 @@ class OrderTests(unittest.TestCase):
                          base + 120)
 
     def test_blitz_and_binary_payloads(self):
-        for trade_type, type_id in (("blitz", 3), ("binary", 1)):
+        for trade_type, type_id in (("blitz", 3), ("binary", 3)):  # 1-min wire id=3
             request = TradeRequest(
                 trade_type=trade_type, asset_symbol="EURUSD", active_id=1,
                 direction="CALL", amount=1.0, duration_minutes=1,

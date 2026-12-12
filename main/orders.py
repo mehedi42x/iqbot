@@ -19,6 +19,19 @@ DIRECTIONS = ("call", "put")
 OPTION_TYPE_IDS = {"binary": 1, "blitz": 3}
 
 
+def option_type_id(trade_type: str, duration_minutes: int) -> int:
+    """Wire option_type_id by mode + duration (website-checked).
+
+    The site labels minute expiries Binary/Blitz, but on the wire
+    1-5 minute options are option_type_id=3; id=1 is the longer
+    binary ladder (15m+).  Sending id=1 with a 1-minute expiry is
+    rejected: "Time for purchasing options is over" (live).
+    """
+    if duration_minutes <= 5:
+        return 3
+    return 1
+
+
 class OrderError(ValueError):
     pass
 
@@ -109,7 +122,8 @@ def build_open_option_payload(
         "price": float(request.amount),
         "refund_value": 0,
         "active_id": int(request.active_id),
-        "option_type_id": OPTION_TYPE_IDS[request.trade_type],
+        "option_type_id": option_type_id(request.trade_type,
+                                         request.duration_minutes),
         "direction": request.direction,
         "expired": int(expired),
     }

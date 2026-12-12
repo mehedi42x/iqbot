@@ -581,7 +581,6 @@ class Trader:
                 status = self.step()
             except orders.OrderError as exc:
                 status = f"rejected: {exc}"
-                self.log(design.error(status))
             if status == "waiting-result":
                 self.log(design.waiting_line(
                     "trade open — waiting for result..."))
