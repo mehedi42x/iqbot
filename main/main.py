@@ -385,6 +385,8 @@ def interactive_menu(env_file: str = ".env", input_fn=input,
         _clear()
         if config is not None:
             print(_account_card(config, snapshot))
+            if command == "auto":
+                print(design.paint("  Trades", design.BOLD, design.CYAN))
         if command is None:
             return 0
         if command == "settings":

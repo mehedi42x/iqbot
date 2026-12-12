@@ -706,9 +706,11 @@ class Trader:
                         "unverified, not executed"))
             except Exception:
                 pass
+        from datetime import datetime as _dt
         return design.live_trade_line(
             req.asset_symbol, req.direction, req.asset_price,
-            current, left)
+            current, left,
+            time_text=_dt.fromtimestamp(trade.placed_at).strftime("%H:%M:%S"))
 
     def run(self, max_iterations: Optional[int] = None) -> str:
         """Auto loop with cooldown; stops on risk limits / kill switch."""
@@ -741,14 +743,14 @@ class Trader:
             if status.startswith("stopped:"):
                 return status
             if status == "waiting-result":
-                self.sleep_fn(5)  # poll result every 5s, not cooldown
+                self.sleep_fn(1)  # live update every second
                 continue
             if max_iterations is not None and iteration >= max_iterations:
                 break
             if status.startswith("placed "):
                 # Poll for the result promptly; sleeping the full
                 # cooldown here delays the result line past expiry.
-                self.sleep_fn(5)
+                self.sleep_fn(1)
             else:
                 self.sleep_fn(self.config.cooldown_seconds)
         return "finished"

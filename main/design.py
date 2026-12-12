@@ -349,15 +349,24 @@ def progress_bar(done: int, total: int, width: Optional[int] = None,
 
 
 def live_trade_line(asset: str, direction: str, entry: float | None,
-                    current: float | None, seconds_left: float) -> str:
-    """Live tracking line: is the open trade winning right now?"""
+                    current: float | None, seconds_left: float,
+                    time_text: str = "") -> str:
+    """Live line, same format as result line, updated every second."""
+    arrow = "▲" if direction == "call" else "▼"
     if entry is None or current is None:
-        return waiting_line(f"{asset} tracking... {seconds_left:.0f}s left")
-    diff = current - entry
-    winning = diff > 0 if direction == "call" else diff < 0
-    arrow = "▲" if diff > 0 else "▼" if diff < 0 else "="
-    state = "WINNING" if winning else "LOSING" if diff != 0 else "FLAT"
-    return (f"◉ {asset} {arrow} {state} {seconds_left:.0f}s")
+        state = "loading..."
+    else:
+        diff = current - entry
+        winning = diff > 0 if direction == "call" else diff < 0
+        state = "WINNING" if winning else "LOSING" if diff != 0 else "FLAT"
+        state = f"{state} {seconds_left:.0f}s"
+    if colors_enabled():
+        acolor = GREEN if direction == "call" else RED
+        scolor = GREEN if state.startswith("WINNING") else \
+            RED if state.startswith("LOSING") else YELLOW
+        return (f"{DIM}{time_text}{RESET} | {BOLD}{CYAN}{asset}{RESET} "
+                f"{acolor}{arrow}{RESET} | {scolor}{state}{RESET}")
+    return f"{time_text} | {asset} {arrow} | {state}"
 
 
 def trade_box(asset: str, direction: str, trade_id: str,
