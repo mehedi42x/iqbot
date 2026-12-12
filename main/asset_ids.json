@@ -1,19 +1,3698 @@
 {
-  "note": "One active_id per asset, same in blitz/binary/digital. Payout differs per mode. Bot updates this file from live catalog.",
   "assets": [
+    {
+      "symbol": "AIG-OP",
+      "active_id": 1930,
+      "modes": [
+        "binary"
+      ],
+      "payouts": {
+        "binary": 87.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "AIG-OTC",
+      "active_id": 2109,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 84.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "AIPOWER&DATACENTER",
+      "active_id": 2504,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "AIRLINES-OTC",
+      "active_id": 2320,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "blitz": 85.0,
+        "binary": 83.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "ALIBABA-OP",
+      "active_id": 1908,
+      "modes": [
+        "binary"
+      ],
+      "payouts": {
+        "binary": 87.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "ALIBABA-OTC",
+      "active_id": 2106,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 84.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "AMAZON-OP",
+      "active_id": 1909,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 87.0,
+        "blitz": 86.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "AMAZON-OTC",
+      "active_id": 1935,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 85.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "AMD-OP",
+      "active_id": 2989,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 87.0,
+        "blitz": 85.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "AMZNALIBABA-OTC",
+      "active_id": 2082,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 84.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "AMZNEBAY-OTC",
+      "active_id": 2083,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 84.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "ANTHROPIC-OP",
+      "active_id": 2986,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 92.0,
+        "blitz": 85.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "ANTHROPIC-OTC",
+      "active_id": 2451,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "APPLE-OP",
+      "active_id": 1910,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 87.0,
+        "blitz": 86.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "APPLE-OTC",
+      "active_id": 1938,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "ARBUSD-OTC",
+      "active_id": 2156,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 84.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "ASMLA",
+      "active_id": 1615,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 88.0,
+        "blitz": 84.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "ATOMUSD-OTC",
+      "active_id": 2150,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "AUDCAD-OP",
+      "active_id": 1868,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 87.0,
+        "blitz": 84.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "AUDCAD-OTC",
+      "active_id": 86,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 85.0,
+        "blitz": 90.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "AUDCHF-OP",
+      "active_id": 1884,
+      "modes": [
+        "binary"
+      ],
+      "payouts": {
+        "binary": 87.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "AUDCHF-OTC",
+      "active_id": 2129,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "AUDJPY-OP",
+      "active_id": 1869,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 87.0,
+        "blitz": 84.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "AUDJPY-OTC",
+      "active_id": 2113,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "AUDNZD-OP",
+      "active_id": 1900,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 87.0,
+        "blitz": 84.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "AUDNZD-OTC",
+      "active_id": 2130,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "AUDUSD-OP",
+      "active_id": 1870,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 87.0,
+        "blitz": 83.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "AUDUSD-OTC",
+      "active_id": 2111,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "AVGO:US",
+      "active_id": 308,
+      "modes": [
+        "blitz"
+      ],
+      "payouts": {
+        "blitz": 84.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "AXY",
+      "active_id": 2335,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 88.0,
+        "blitz": 85.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "BAIDU-OP",
+      "active_id": 1911,
+      "modes": [
+        "binary"
+      ],
+      "payouts": {
+        "binary": 87.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "BCHUSD-OTC",
+      "active_id": 2148,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "BIDU-OTC",
+      "active_id": 2097,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 84.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "BITCOINGOLD-OP",
+      "active_id": 2457,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 87.0,
+        "blitz": 86.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "BONKUSD-OTC",
+      "active_id": 2142,
+      "modes": [
+        "binary"
+      ],
+      "payouts": {
+        "binary": 86.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "BTCUSD-OP",
+      "active_id": 1916,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 82.0,
+        "blitz": 86.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "BTCUSD-OTC-OP",
+      "active_id": 2270,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "blitz": 85.0,
+        "binary": 82.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "BXY",
+      "active_id": 2333,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 88.0,
+        "blitz": 85.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "CADCHF-OP",
+      "active_id": 1871,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 87.0,
+        "blitz": 84.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "CADCHF-OTC",
+      "active_id": 2119,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "CADJPY-OP",
+      "active_id": 1872,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 87.0,
+        "blitz": 84.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "CADJPY-OTC",
+      "active_id": 2136,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "CANNABIS-OTC",
+      "active_id": 2322,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "blitz": 85.0,
+        "binary": 83.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "CARDANO-OTC",
+      "active_id": 1974,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "blitz": 84.0,
+        "binary": 83.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "CASINOS-OTC",
+      "active_id": 2321,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "blitz": 85.0,
+        "binary": 83.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "CHFJPY-OP",
+      "active_id": 1873,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 87.0,
+        "blitz": 84.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "CHFJPY-OTC",
+      "active_id": 2118,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "CHFNOK-OTC",
+      "active_id": 2200,
+      "modes": [
+        "binary"
+      ],
+      "payouts": {
+        "binary": 86.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "CISCO-OP",
+      "active_id": 1902,
+      "modes": [
+        "binary"
+      ],
+      "payouts": {
+        "binary": 87.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "CITI-OP",
+      "active_id": 1903,
+      "modes": [
+        "binary"
+      ],
+      "payouts": {
+        "binary": 87.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "CITI-OTC",
+      "active_id": 2100,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 84.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "COCOA-OTC",
+      "active_id": 2414,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "COFFEE-OTC",
+      "active_id": 2415,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "COKE-OP",
+      "active_id": 1922,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 87.0,
+        "blitz": 83.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "COKE-OTC",
+      "active_id": 2101,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 84.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "COTTON-OTC",
+      "active_id": 2416,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "CRUDEOILBRENTBRL",
+      "active_id": 2982,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 83.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "CXY",
+      "active_id": 2334,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 88.0,
+        "blitz": 85.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "DASHUSD-OTC",
+      "active_id": 2155,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "DIA",
+      "active_id": 1222,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 87.0,
+        "blitz": 86.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "DOGECOIN-OTC",
+      "active_id": 1977,
+      "modes": [
+        "blitz"
+      ],
+      "payouts": {
+        "blitz": 84.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "DOTUSD-OTC",
+      "active_id": 2149,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "DXY",
+      "active_id": 2325,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 88.0,
+        "blitz": 86.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "DYDXUSD-OTC",
+      "active_id": 2277,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 84.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "EOSUSD-OTC",
+      "active_id": 2127,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "ETHBTC-OTC",
+      "active_id": 2428,
+      "modes": [
+        "binary"
+      ],
+      "payouts": {
+        "binary": 84.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "ETHUSD-OP",
+      "active_id": 1918,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 82.0,
+        "blitz": 82.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "ETHUSD-OTC",
+      "active_id": 1941,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "blitz": 84.0,
+        "binary": 83.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "EURAUD-OP",
+      "active_id": 1874,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 87.0,
+        "blitz": 83.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "EURAUD-OTC",
+      "active_id": 2120,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "EURCAD-OP",
+      "active_id": 1875,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 87.0,
+        "blitz": 83.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "EURCAD-OTC",
+      "active_id": 2117,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "EURCHF-OP",
+      "active_id": 1876,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 87.0,
+        "blitz": 82.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "EURCHF-OTC",
+      "active_id": 2131,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "EURGBP-OP",
+      "active_id": 1862,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 87.0,
+        "blitz": 84.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "EURGBP-OTC",
+      "active_id": 77,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 83.0,
+        "blitz": 82.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "EURJPY-OP",
+      "active_id": 1864,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 87.0,
+        "blitz": 84.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "EURJPY-OTC",
+      "active_id": 79,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 82.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "EURNZD-OP",
+      "active_id": 1901,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 87.0,
+        "blitz": 83.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "EURNZD-OTC",
+      "active_id": 2122,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "EUROPEANAI",
+      "active_id": 2507,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "EURTHB-OP",
+      "active_id": 2458,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 85.0,
+        "blitz": 86.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "EURTHB-OTC",
+      "active_id": 2181,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "EURUSD-OP",
+      "active_id": 1861,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 90.0,
+        "blitz": 85.0
+      },
+      "is_open": false
+    },
     {
       "symbol": "EURUSD-OTC",
       "active_id": 76,
       "modes": [
-        "blitz",
         "binary",
-        "digital"
+        "blitz"
       ],
       "payouts": {
-        "blitz": 90,
-        "binary": 84,
-        "digital": 87
-      }
+        "binary": 85.0,
+        "blitz": 90.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "EXY",
+      "active_id": 2332,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 88.0,
+        "blitz": 85.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "FACEBOOK-OP",
+      "active_id": 1925,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 87.0,
+        "blitz": 86.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "FARTCOINUSD-OTC",
+      "active_id": 2279,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 84.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "FB-OTC",
+      "active_id": 1937,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "FETUSD-OTC",
+      "active_id": 2289,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "FLOKIUSD-OTC",
+      "active_id": 2146,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "FRONT.AUS200-OTC",
+      "active_id": 2048,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 83.0,
+        "blitz": 84.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "FRONT.AUS200:N",
+      "active_id": 1481,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 87.0,
+        "blitz": 84.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "FRONT.EU50-OTC",
+      "active_id": 2050,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 84.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "FRONT.EURO50:N",
+      "active_id": 1480,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 87.0,
+        "blitz": 87.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "FRONT.FR40-OTC",
+      "active_id": 2045,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 84.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "FRONT.FRANCE40:N",
+      "active_id": 1479,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 87.0,
+        "blitz": 86.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "FRONT.GER30-OTC",
+      "active_id": 2046,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 84.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "FRONT.GER30UK100-OTC",
+      "active_id": 2093,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 84.0,
+        "blitz": 84.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "FRONT.GERMANY30:N",
+      "active_id": 1478,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 87.0,
+        "blitz": 86.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "FRONT.HK33-OTC",
+      "active_id": 2049,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 84.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "FRONT.HONGKONG33:N",
+      "active_id": 1477,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 87.0,
+        "blitz": 87.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "FRONT.JAPAN225:N",
+      "active_id": 1476,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 87.0,
+        "blitz": 86.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "FRONT.JP225-OTC",
+      "active_id": 2051,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 84.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "FRONT.MAGNIFICENT7-OP",
+      "active_id": 2456,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 87.0,
+        "blitz": 86.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "FRONT.MAGNIFICENT7-OTC",
+      "active_id": 2319,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "blitz": 85.0,
+        "binary": 83.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "FRONT.SP500-OTC",
+      "active_id": 1971,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 83.0,
+        "blitz": 84.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "FRONT.SPAIN35:N",
+      "active_id": 1474,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 87.0,
+        "blitz": 86.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "FRONT.UK100-OTC",
+      "active_id": 2047,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 85.0,
+        "blitz": 84.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "FRONT.UK100:N",
+      "active_id": 1475,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 87.0,
+        "blitz": 86.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "FRONT.US100JP225-OTC",
+      "active_id": 2080,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 84.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "FRONT.US2000-OTC",
+      "active_id": 2108,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 83.0,
+        "blitz": 84.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "FRONT.US2000:N",
+      "active_id": 1473,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 87.0,
+        "blitz": 86.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "FRONT.US30-OTC",
+      "active_id": 1973,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 84.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "FRONT.US30:N",
+      "active_id": 1472,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 87.0,
+        "blitz": 86.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "FRONT.US30JP225-OTC",
+      "active_id": 2079,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 85.0,
+        "blitz": 84.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "FRONT.US500JP225-OTC",
+      "active_id": 2081,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 84.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "FRONT.USNDAQ100-OTC",
+      "active_id": 1972,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 84.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "FRONT.USNDAQ100:N",
+      "active_id": 1471,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 87.0,
+        "blitz": 86.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "FRONT.USSPX500:N",
+      "active_id": 1470,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 87.0,
+        "blitz": 86.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "FWONA-OTC",
+      "active_id": 2312,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "GBPAUD-OP",
+      "active_id": 1877,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 87.0,
+        "blitz": 84.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "GBPAUD-OTC",
+      "active_id": 2116,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "GBPCAD-OP",
+      "active_id": 1897,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 87.0,
+        "blitz": 84.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "GBPCAD-OTC",
+      "active_id": 2114,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "GBPCHF-OP",
+      "active_id": 1898,
+      "modes": [
+        "binary"
+      ],
+      "payouts": {
+        "binary": 87.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "GBPCHF-OTC",
+      "active_id": 2115,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 83.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "GBPJPY-OP",
+      "active_id": 1866,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 87.0,
+        "blitz": 84.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "GBPJPY-OTC",
+      "active_id": 84,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 84.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "GBPNZD-OP",
+      "active_id": 1880,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 87.0,
+        "blitz": 84.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "GBPNZD-OTC",
+      "active_id": 2132,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "GBPUSD-OP",
+      "active_id": 1867,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 90.0,
+        "blitz": 85.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "GBPUSD-OTC",
+      "active_id": 81,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 84.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "GDX",
+      "active_id": 1206,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 87.0,
+        "blitz": 84.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "GEV-OTC",
+      "active_id": 2404,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "GOLDBRL",
+      "active_id": 2981,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 83.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "GOOGLE-OP",
+      "active_id": 1926,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 87.0,
+        "blitz": 84.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "GOOGLE-OTC",
+      "active_id": 1933,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "GOOGLEMSFT-OTC",
+      "active_id": 2085,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 84.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "GRTUSD-OTC",
+      "active_id": 2165,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "GS-OP",
+      "active_id": 1927,
+      "modes": [
+        "binary"
+      ],
+      "payouts": {
+        "binary": 87.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "GS-OTC",
+      "active_id": 2110,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 84.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "HBARUSD-OTC",
+      "active_id": 2288,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "HYPE-OTC",
+      "active_id": 2448,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 84.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "IBIT",
+      "active_id": 1946,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 87.0,
+        "blitz": 86.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "ICPUSD-OTC",
+      "active_id": 2139,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "IMXUSD-OTC",
+      "active_id": 2140,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "INJUSD-OTC",
+      "active_id": 2151,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "INTEL-OP",
+      "active_id": 1928,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 87.0,
+        "blitz": 83.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "INTEL-OTC",
+      "active_id": 2098,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 84.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "INTELIBM-OTC",
+      "active_id": 2089,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 84.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "IOTAUSD-OTC",
+      "active_id": 2153,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "IWM",
+      "active_id": 1205,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 87.0,
+        "blitz": 86.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "JAPANESEAI",
+      "active_id": 2506,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "JPM-OP",
+      "active_id": 1929,
+      "modes": [
+        "binary"
+      ],
+      "payouts": {
+        "binary": 87.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "JPM-OTC",
+      "active_id": 2102,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 84.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "JPYTHB-OTC",
+      "active_id": 2183,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "JUPUSD-OTC",
+      "active_id": 2141,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "JXY",
+      "active_id": 2331,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 88.0,
+        "blitz": 85.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "KLARNA-OTC",
+      "active_id": 2311,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "LABUBUUSD-OTC",
+      "active_id": 2304,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "LINKUSD-OTC",
+      "active_id": 2143,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "LTCUSD-OTC",
+      "active_id": 2126,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "LUNA-OTC",
+      "active_id": 2430,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "LUXURY",
+      "active_id": 2508,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "MANAUSD-OTC",
+      "active_id": 2163,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "MATICUSD-OTC",
+      "active_id": 2167,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "MCDON-OP",
+      "active_id": 1906,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 87.0,
+        "blitz": 86.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "MCDON-OTC",
+      "active_id": 2103,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 84.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "MELANIAUSD-OTC",
+      "active_id": 2267,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "METAGOOGLE-OTC",
+      "active_id": 2094,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 84.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "MORSTAN-OP",
+      "active_id": 1907,
+      "modes": [
+        "binary"
+      ],
+      "payouts": {
+        "binary": 87.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "MORSTAN-OTC",
+      "active_id": 2104,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 84.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "MSFT-OP",
+      "active_id": 1923,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 87.0,
+        "blitz": 86.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "MSFT-OTC",
+      "active_id": 2099,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 84.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "MSFTAAPL-OTC",
+      "active_id": 2088,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 84.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "MU-OTC",
+      "active_id": 2402,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 87.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "NEARUSD-OTC",
+      "active_id": 2168,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "NFLXAMZN-OTC",
+      "active_id": 2090,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 84.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "NIKE-OP",
+      "active_id": 1924,
+      "modes": [
+        "binary"
+      ],
+      "payouts": {
+        "binary": 87.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "NIKE-OTC",
+      "active_id": 2105,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 84.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "NOKJPY-OTC",
+      "active_id": 2201,
+      "modes": [
+        "binary"
+      ],
+      "payouts": {
+        "binary": 86.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "NVDA-OTC",
+      "active_id": 2403,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "NVDAAMD-OTC",
+      "active_id": 2084,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 84.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "NVIDIA-OP",
+      "active_id": 2455,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 87.0,
+        "blitz": 86.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "NZDCAD-OP",
+      "active_id": 1881,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 87.0,
+        "blitz": 84.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "NZDCAD-OTC",
+      "active_id": 2137,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "NZDCHF-OTC",
+      "active_id": 2202,
+      "modes": [
+        "binary"
+      ],
+      "payouts": {
+        "binary": 86.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "NZDJPY-OP",
+      "active_id": 1882,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 87.0,
+        "blitz": 84.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "NZDJPY-OTC",
+      "active_id": 2138,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "NZDUSD-OP",
+      "active_id": 1896,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 87.0,
+        "blitz": 84.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "NZDUSD-OTC",
+      "active_id": 80,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "ONDOUSD-OTC",
+      "active_id": 2276,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "ONYXCOINUSD-OTC",
+      "active_id": 2278,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "OPENAI-OTC",
+      "active_id": 2452,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "ORDIUSD-OTC",
+      "active_id": 2158,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "PENGUUSD-OTC",
+      "active_id": 2280,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "PENUSD-OTC",
+      "active_id": 2301,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "PEPEUSD-OTC",
+      "active_id": 2145,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "PLTR-OTC",
+      "active_id": 2313,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "PYTHUSD-OTC",
+      "active_id": 2160,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "RAYDIUMUSD-OTC",
+      "active_id": 2286,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "RENDERUSD-OTC",
+      "active_id": 2290,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "RONINUSD-OTC",
+      "active_id": 2161,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "SANDUSD-OTC",
+      "active_id": 2164,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "SATSUSD-OTC",
+      "active_id": 2159,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "SDS",
+      "active_id": 1224,
+      "modes": [
+        "binary"
+      ],
+      "payouts": {
+        "binary": 86.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "SEIUSD-OTC",
+      "active_id": 2152,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "SHIBUSD-OTC",
+      "active_id": 1975,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 84.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "SMH",
+      "active_id": 1218,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 87.0,
+        "blitz": 86.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "SNAP-OP",
+      "active_id": 1904,
+      "modes": [
+        "binary"
+      ],
+      "payouts": {
+        "binary": 87.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "SNAP-OTC",
+      "active_id": 2125,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "SNDK-OTC",
+      "active_id": 2407,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "SOLUSD-OP",
+      "active_id": 2988,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "SOLUSD-OTC",
+      "active_id": 1978,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "blitz": 85.0,
+        "binary": 83.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "SPACEX-OP",
+      "active_id": 2444,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 87.0,
+        "blitz": 85.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "SPACEX-OTC",
+      "active_id": 2443,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "SPXGOLD",
+      "active_id": 2461,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 88.0,
+        "blitz": 85.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "SPY",
+      "active_id": 808,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 87.0,
+        "blitz": 84.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "SQQQ",
+      "active_id": 1216,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 87.0,
+        "blitz": 86.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "STXUSD-OTC",
+      "active_id": 2166,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "SUGAR-OTC",
+      "active_id": 2417,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 84.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "SUIUSD-OTC",
+      "active_id": 2287,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "TAOUSD-OTC",
+      "active_id": 2291,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "TESLA-OP",
+      "active_id": 1905,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 87.0,
+        "blitz": 86.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "TESLA-OTC",
+      "active_id": 1936,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "TESLAFORD-OTC",
+      "active_id": 2087,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 84.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "TIAUSD-OTC",
+      "active_id": 2162,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "TLT",
+      "active_id": 1223,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 87.0,
+        "blitz": 84.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "TRON-OTC",
+      "active_id": 1976,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "blitz": 84.0,
+        "binary": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "TRUMPUSD-OTC",
+      "active_id": 2265,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "TRXUSD-OP",
+      "active_id": 1920,
+      "modes": [
+        "binary"
+      ],
+      "payouts": {
+        "binary": 85.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "UKOUSD-OP",
+      "active_id": 1915,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 87.0,
+        "blitz": 85.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "UKOUSD-OTC",
+      "active_id": 1931,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "URANIUM-OTC",
+      "active_id": 2323,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "blitz": 85.0,
+        "binary": 83.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "USAISEMICONDUCTORS",
+      "active_id": 2505,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "USDAED-OTC",
+      "active_id": 2433,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "USDARS-OTC",
+      "active_id": 2186,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 84.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "USDBDT-OTC",
+      "active_id": 2439,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 84.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "USDBOB-OTC",
+      "active_id": 2437,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 85.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "USDBRL-OP",
+      "active_id": 1883,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "USDBRL-OTC",
+      "active_id": 2298,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 83.0,
+        "blitz": 82.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "USDCAD-OP",
+      "active_id": 1878,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 87.0,
+        "blitz": 84.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "USDCAD-OTC",
+      "active_id": 2112,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "USDCHF-OP",
+      "active_id": 1879,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 80.0,
+        "blitz": 84.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "USDCHF-OTC",
+      "active_id": 78,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 84.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "USDCLP-OTC",
+      "active_id": 2438,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 84.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "USDCOP-OTC",
+      "active_id": 2299,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 84.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "USDDOP-OTC",
+      "active_id": 2188,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "USDHKD-OTC",
+      "active_id": 1382,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 84.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "USDIDR-OTC",
+      "active_id": 2409,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "USDINR-OTC",
+      "active_id": 1383,
+      "modes": [
+        "binary"
+      ],
+      "payouts": {
+        "binary": 86.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "USDJPY-OP",
+      "active_id": 1865,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 87.0,
+        "blitz": 84.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "USDJPY-OTC",
+      "active_id": 85,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 84.0,
+        "blitz": 84.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "USDMXN-OTC",
+      "active_id": 2300,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "USDMYR-OTC",
+      "active_id": 2432,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 84.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "USDNGN-OTC",
+      "active_id": 2435,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "USDNOK-OTC",
+      "active_id": 2121,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "USDPHP-OTC",
+      "active_id": 2436,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 85.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "USDPLN-OTC",
+      "active_id": 2128,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "USDSAR-OTC",
+      "active_id": 2431,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "USDSEK-OTC",
+      "active_id": 2123,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "USDSGD-OTC",
+      "active_id": 1381,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 84.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "USDTHB-OP",
+      "active_id": 1891,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 85.0,
+        "blitz": 86.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "USDTHB-OTC",
+      "active_id": 2182,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "USDTRY-OTC",
+      "active_id": 2124,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 83.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "USDVND-OTC",
+      "active_id": 2434,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 85.0,
+        "blitz": 84.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "USDZAR-OTC",
+      "active_id": 1380,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 82.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "USOUSD-OP",
+      "active_id": 1914,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 87.0,
+        "blitz": 86.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "USOUSD-OTC",
+      "active_id": 1859,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "WDC-OTC",
+      "active_id": 2408,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "WIFUSD-OTC",
+      "active_id": 2144,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "WLDUSD-OTC",
+      "active_id": 2157,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "XAGUSD-OP",
+      "active_id": 1913,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 87.0,
+        "blitz": 85.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "XAGUSD-OTC",
+      "active_id": 1858,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 87.0,
+        "blitz": 87.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "XAUUSD-OP",
+      "active_id": 1912,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 87.0,
+        "blitz": 86.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "XAUUSD-OTC",
+      "active_id": 1857,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 85.0,
+        "blitz": 84.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "XAUXAG",
+      "active_id": 2071,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 88.0,
+        "blitz": 85.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "XAUXAG-OTC",
+      "active_id": 2086,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 84.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "XLE",
+      "active_id": 1211,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 87.0,
+        "blitz": 86.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "XLK",
+      "active_id": 1210,
+      "modes": [
+        "binary"
+      ],
+      "payouts": {
+        "binary": 86.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "XLU",
+      "active_id": 1212,
+      "modes": [
+        "binary"
+      ],
+      "payouts": {
+        "binary": 86.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "XLY",
+      "active_id": 1214,
+      "modes": [
+        "binary"
+      ],
+      "payouts": {
+        "binary": 86.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "XNGUSD-OTC",
+      "active_id": 1863,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "XPDUSD-OTC",
+      "active_id": 2328,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "XPTUSD-OTC",
+      "active_id": 2327,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 85.0
+      },
+      "is_open": true
+    },
+    {
+      "symbol": "XRPUSD-OP",
+      "active_id": 1921,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 84.0,
+        "blitz": 85.0
+      },
+      "is_open": false
+    },
+    {
+      "symbol": "XRPUSD-OTC",
+      "active_id": 2107,
+      "modes": [
+        "binary",
+        "blitz"
+      ],
+      "payouts": {
+        "binary": 86.0,
+        "blitz": 84.0
+      },
+      "is_open": true
     }
   ]
 }

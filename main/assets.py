@@ -63,6 +63,11 @@ def _payout_from(node: dict[str, Any]) -> Optional[float]:
         value = node.get(key)
         if isinstance(value, (int, float)):
             return float(value)
+    option = node.get("option")
+    if isinstance(option, dict) and isinstance(option.get("profit"), dict):
+        commission = option["profit"].get("commission")
+        if isinstance(commission, (int, float)):
+            return 100.0 - float(commission)
     profit = node.get("profit")
     if isinstance(profit, dict):
         commission = profit.get("commission")
@@ -126,9 +131,9 @@ def parse_catalog(payload: Any) -> list[Asset]:
             section = option_type
             for key, mode in (("binary", "binary"), ("blitz", "blitz"),
                               ("digital", "digital"),
-                              ("turbo", "blitz"),
+                              ("turbo", "binary"),  # turbo section = Binary minute expiries
                               ("binary-option", "binary"),
-                              ("turbo-option", "blitz"),
+                              ("turbo-option", "binary"),
                               ("digital-option", "digital")):
                 if key in node and isinstance(node[key], (dict, list)):
                     visit(node[key], mode)
@@ -145,7 +150,8 @@ def parse_catalog(payload: Any) -> list[Asset]:
                         if ot not in existing.option_types:
                             existing.option_types.append(ot)
                     existing.mode_ids.update(asset.mode_ids)
-                    existing.mode_payouts.update(asset.mode_payouts)
+                    for _m, _p in asset.mode_payouts.items():
+                        existing.mode_payouts.setdefault(_m, _p)
                     if existing.payout_percent is None:
                         existing.payout_percent = asset.payout_percent
                     existing.is_open = existing.is_open or asset.is_open
