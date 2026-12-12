@@ -660,11 +660,12 @@ class Trader:
         self.config.assert_trading_allowed()
         iteration = 0
         while max_iterations is None or iteration < max_iterations:
-            iteration += 1
             try:
                 status = self.step()
             except orders.OrderError as exc:
                 status = f"rejected: {exc}"
+            if status != "waiting-result":
+                iteration += 1
             if status == "waiting-result":
                 self.log(design.waiting_line(
                     "trade open — waiting for result..."))
@@ -678,6 +679,9 @@ class Trader:
             self.collect_results()
             if status.startswith("stopped:"):
                 return status
+            if status == "waiting-result":
+                self.sleep_fn(5)  # poll result every 5s, not cooldown
+                continue
             if max_iterations is not None and iteration >= max_iterations:
                 break
             self.sleep_fn(self.config.cooldown_seconds)
