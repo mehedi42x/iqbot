@@ -36,7 +36,7 @@ class EmaMinMaxStrategy:
     name = "ema_minmax"
     display_name = "EMA Min/Max"
     candle_size_seconds = 60
-    min_candles = 10
+    min_candles = 100  # long history so EMA matches chart
 
     def __init__(self) -> None:
         self._last_signal_candle: float | None = None

@@ -751,6 +751,8 @@ class Trader:
                 # Poll for the result promptly; sleeping the full
                 # cooldown here delays the result line past expiry.
                 self.sleep_fn(1)
+            elif status == "no signal":
+                self.sleep_fn(5)  # check again soon, don't miss candle
             else:
                 self.sleep_fn(self.config.cooldown_seconds)
         return "finished"
