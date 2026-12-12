@@ -276,7 +276,8 @@ class OrderTracker:
             return None
         body = event.body()
         trade_id = None
-        for key in ("id", "option_id", "position_id", "trade_id"):
+        for key in ("id", "option_id", "position_id", "trade_id",
+                        "external_id", "position_external_id"):
             if body.get(key) is not None:
                 trade_id = str(body[key])
                 break
@@ -291,7 +292,9 @@ class OrderTracker:
             trade.profit = 0.0
         else:
             profit = None
-            for key in ("profit", "pnl", "pnl_realized", "pnl_net"):
+            for key in ("profit", "pnl", "pnl_realized", "pnl_net",
+                            "net_pnl", "profit_amount", "pnl_close",
+                            "close_pnl", "result_amount"):
                 if isinstance(body.get(key), (int, float)):
                     profit = float(body[key])
                     break

@@ -167,7 +167,8 @@ def extract_balances(payload: Any) -> list[dict[str, Any]]:
 def _find_record_by_id(node: Any, trade_id: str) -> Optional[dict]:
     """Walk a nested reply for a dict whose id == trade_id."""
     if isinstance(node, dict):
-        for key in ("id", "option_id", "position_id", "trade_id"):
+        for key in ("id", "option_id", "position_id", "trade_id",
+                        "external_id", "position_external_id"):
             if str(node.get(key)) == str(trade_id):
                 return node
         for value in node.values():
@@ -349,7 +350,8 @@ class ClientBroker:
         nodes = [reply, reply.get("result") or {}, event.msg or {}]
         for node in nodes:
             if isinstance(node, dict):
-                for key in ("id", "option_id", "position_id", "trade_id"):
+                for key in ("id", "option_id", "position_id", "trade_id",
+                        "external_id", "position_external_id"):
                     if node.get(key) is not None:
                         trade_id = str(node[key])
                         break
