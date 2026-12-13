@@ -112,7 +112,7 @@ class Config:
         ALIASES = {
             "IQ_ACCOUNT_MODE": ("MODE",),
             "IQ_TRADE_TYPE": ("TYPE",),
-            "IQ_DURATION_MINUTES": ("EXPIRY",),
+            "IQ_DURATION_MINUTES": ("EXPIRY_S", "EXPIRY"),
             "IQ_MAX_OPEN_TRADES": ("MAX_POSITION",),
             "IQ_DAILY_LOSS_LIMIT": ("LOSS_LIMIT",),
             "IQ_DAILY_PROFIT_TARGET": ("PROFIT_TARGET",),
@@ -142,7 +142,7 @@ class Config:
             strategy=(get("IQ_STRATEGY") or "ema_rsi").strip().lower()
             .replace("-", "_").replace(" ", "_"),
             amount=_as_float(get("IQ_AMOUNT"), 1.0),
-            duration_minutes=_as_int(get("IQ_DURATION_MINUTES"), 1),
+            duration_minutes=max(1, round(_as_int(get("IQ_DURATION_MINUTES"), 60) / 60)) if get("IQ_DURATION_MINUTES") and int(float(get("IQ_DURATION_MINUTES"))) >= 30 else _as_int(get("IQ_DURATION_MINUTES"), 1),
             max_open_trades=_as_int(get("IQ_MAX_OPEN_TRADES"), 0),
             daily_loss_limit=_as_float(get("IQ_DAILY_LOSS_LIMIT"), 10.0),
             cooldown_seconds=_as_int(get("IQ_COOLDOWN_SECONDS"), 60),
