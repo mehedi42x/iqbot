@@ -11,9 +11,11 @@ from .ema_minmax import EmaMinMaxStrategy
 from .trend_follow import TrendFollowStrategy
 from .trendline_touch import TrendlineTouchStrategy
 from .wick_reject import WickRejectStrategy
+from .footprint import FootprintAbsorption
 from .ema_rsi import EmaRsiStrategy, ema, rsi
 
 _REGISTRY = {
+    "footprint": FootprintAbsorption,
     EmaRsiStrategy.name: EmaRsiStrategy,
     DemoStrategy.name: DemoStrategy,
     EmaMinMaxStrategy.name: EmaMinMaxStrategy,

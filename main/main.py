@@ -249,8 +249,12 @@ def cmd_trade(args: argparse.Namespace) -> int:
         client.close()
 
 
+_menu_config_override = [None]
+
+
 def cmd_auto(args: argparse.Namespace) -> int:
-    config = _load_config(args)
+    config = _menu_config_override[0] or _load_config(args)
+    _menu_config_override[0] = None
     config.assert_trading_allowed()
     client, broker = _connected_broker(config)
     try:
@@ -493,6 +497,18 @@ def interactive_menu(env_file: str = ".env", input_fn=input,
             print(design.error("invalid choice, type a menu number"))
             continue
         command = _MENU[int(choice) - 1][1]
+        if command == "auto":
+            print(design.menu(["IQ Option Original", "Third Party API (Kraken)"]))
+            try:
+                sub = input_fn("  iqbot> ").strip()
+            except (EOFError, KeyboardInterrupt):
+                continue
+            if sub == "2" and config is not None:
+                config.data_source = "thirdparty"
+                config.strategy = "footprint"
+            elif config is not None:
+                config.data_source = "iqoption"
+            _menu_config_override[0] = config
         _clear()
         if config is not None:
             print(_account_card(config, snapshot))

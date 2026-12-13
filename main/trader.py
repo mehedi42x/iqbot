@@ -644,6 +644,18 @@ class Trader:
                         or asset.payout_percent < self.config.min_payout):
                     continue
             self.asset = asset
+            if getattr(self.config, "data_source", "iqoption") == "thirdparty":
+                from . import kraken
+                candles = kraken.candles(asset.symbol, self.candle_size_seconds, self.candle_count)
+                if hasattr(self.strategy, "footprint_signal"):
+                    signal = self.strategy.footprint_signal(
+                        candles, kraken.trades(asset.symbol),
+                        kraken.order_book(asset.symbol))
+                else:
+                    signal = self.strategy.signal(candles)
+                if signal is not None:
+                    break
+                continue
             timeframes = tuple(getattr(self.strategy, "timeframes", ()) or ())
             if timeframes and hasattr(self.strategy, "signal_mtf"):
                 data = {tf: self.broker.get_candles(

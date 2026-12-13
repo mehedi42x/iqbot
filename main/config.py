@@ -84,6 +84,7 @@ class Config:
     daily_loss_limit: float = 10.0
     cooldown_seconds: int = 60
     smart_mode: bool = False
+    data_source: str = "iqoption"  # iqoption | thirdparty
     daily_profit_target: float = 0.0
     kill_switch_file: str = "STOP"
     duplicate_window_seconds: int = 30
@@ -147,6 +148,7 @@ class Config:
             daily_loss_limit=_as_float(get("IQ_DAILY_LOSS_LIMIT"), 10.0),
             cooldown_seconds=_as_int(get("IQ_COOLDOWN_SECONDS"), 60),
             smart_mode=_as_bool(get("IQ_SMART_MODE"), False),
+            data_source=(get("IQ_DATA_SOURCE") or "iqoption").strip().lower(),
             daily_profit_target=_as_float(get("IQ_DAILY_PROFIT_TARGET"), 0.0),
                                     kill_switch_file=get("IQ_KILL_SWITCH_FILE") or "STOP",
             duplicate_window_seconds=_as_int(get("IQ_DUPLICATE_WINDOW_SECONDS"), 30),
