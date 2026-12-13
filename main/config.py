@@ -109,8 +109,20 @@ class Config:
             merged.update(parse_env_file(env_file))
         merged.update(dict(os.environ if environ is None else environ))
 
+        ALIASES = {
+            "IQ_ACCOUNT_MODE": ("MODE",),
+            "IQ_TRADE_TYPE": ("TYPE",),
+            "IQ_DURATION_MINUTES": ("EXPIRY",),
+            "IQ_MAX_OPEN_TRADES": ("MAX_POSITION",),
+            "IQ_DAILY_LOSS_LIMIT": ("LOSS_LIMIT",),
+            "IQ_DAILY_PROFIT_TARGET": ("PROFIT_TARGET",),
+        }
+
         def get(key: str) -> Optional[str]:
-            # Short keys (EMAIL) with old IQ_ prefix still accepted.
+            # Shortest key wins; old IQ_ prefix still accepted.
+            for alias in ALIASES.get(key, ()):
+                if alias in merged:
+                    return merged.get(alias)
             short = key[3:] if key.startswith("IQ_") else key
             if short in merged:
                 return merged.get(short)
