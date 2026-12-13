@@ -72,7 +72,7 @@ def run_backtest(candles: list[Candle], strategy, payout_percent: float = 86.0,
             signal = strategy.signal(window)
         if signal is None:
             continue
-        # Settings exactly as live: Smart Mode limits + Martingale.
+        # Settings exactly as live: Smart Mode limits.
         candle_day = int(candles[i].timestamp // 86400)
         if candle_day != day:
             day, day_trades, day_profit = candle_day, 0, 0.0
@@ -106,15 +106,7 @@ def run_backtest(candles: list[Candle], strategy, payout_percent: float = 86.0,
             worst_streak = min(worst_streak, streak)
             profit -= stake
             day_profit -= stake
-            if config is not None and config.martingale:
-                step += 1
-                if config.martingale_max_steps and \
-                        step > config.martingale_max_steps:
-                    stake, step = amount, 0
-                else:
-                    stake = stake * config.martingale_multiplier
-            else:
-                stake = amount
+            stake = amount
         peak = max(peak, profit)
         trough = min(trough, profit)
         max_drawdown = max(max_drawdown, peak - profit)

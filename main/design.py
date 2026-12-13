@@ -178,7 +178,6 @@ def account_card(*, connected: Optional[bool] = None,
                  enable_margin: bool = False,
                  kill_switch_active: Optional[bool] = None,
                  smart_mode: bool = False,
-                 martingale: bool = False,
                  width: Optional[int] = None,
                  color: Optional[bool] = None) -> str:
     """Rich ACCOUNT DETAILS card shown at the top on startup.
@@ -210,11 +209,9 @@ def account_card(*, connected: Optional[bool] = None,
         _row("Expiry", f"{duration_minutes} min", BLUE),
         _row("Smart trade", "ON" if smart_mode else "OFF",
              GREEN if smart_mode else DIM),
-        _row("Martingale", "ON" if martingale else "OFF",
-             GREEN if martingale else DIM),
     ]
     if connection_error:
-        rows.append(f"  ↳ {connection_error}")
+        rows.append(_row("Connection", connection_error, RED))
     accent = GREEN if mode == "PRACTICE" else RED
     panel = _box("ACCOUNT DETAILS", rows, w, color, accent=accent)
     if mode == "REAL":

@@ -147,7 +147,6 @@ def _account_card(config: Config,
         enable_margin=config.enable_margin,
         kill_switch_active=Path(config.kill_switch_file).exists(),
         smart_mode=config.smart_mode,
-        martingale=config.martingale,
     )
 
 
@@ -260,8 +259,43 @@ def cmd_auto(args: argparse.Namespace) -> int:
     try:
         catalog = broker.fetch_catalog()
         catalog.save()
-        asset = catalog.require(config.asset, config.trade_type)
-        trader = Trader(config, broker, asset)
+        if config.multi_asset:
+            # Real market only: never OTC. Resolve EURUSD -> EURUSD-OP.
+            wanted = config.assets or [config.asset]
+            assets = []
+            for symbol in wanted:
+                if "OTC" in symbol:
+                    continue
+                found = (catalog.lookup(symbol, config.trade_type)
+                         or catalog.lookup(symbol + "-OP", config.trade_type))
+                if found is None or "OTC" in found.symbol:
+                    continue
+                if not found.is_open:
+                    continue
+                if config.min_payout and (
+                        found.payout_percent is None
+                        or found.payout_percent < config.min_payout):
+                    continue
+                assets.append(found)
+            if not assets and config.min_payout:
+                # No listed asset passes: scan whole catalog for real
+                # pairs at/above the minimum payout.
+                for found in catalog.by_mode(config.trade_type):
+                    if "OTC" in found.symbol or not found.is_open:
+                        continue
+                    if found.payout_percent is not None and \
+                            found.payout_percent >= config.min_payout:
+                        assets.append(found)
+            if not assets:
+                print("No active real-market asset matches multi-asset settings")
+                return 1
+            print("Multi-asset: " + ", ".join(
+                f"{a.symbol} {a.payout_percent}%" for a in assets))
+            trader = Trader(config, broker, assets[0])
+            trader.assets = assets
+        else:
+            asset = catalog.require(config.asset, config.trade_type)
+            trader = Trader(config, broker, asset)
         trader.run(max_iterations=args.iterations)
         return 0
     finally:

@@ -75,6 +75,9 @@ class Config:
     allow_real: bool = False
     real_confirm: str = ""
     asset: str = "EURUSD"
+    multi_asset: bool = False
+    assets: list = field(default_factory=list)
+    min_payout: float = 0.0
     trade_type: str = "binary"
     strategy: str = "ema_rsi"
     amount: float = 1.0
@@ -87,9 +90,6 @@ class Config:
     enable_margin: bool = False
     smart_mode: bool = False
     daily_profit_target: float = 0.0
-    martingale: bool = False
-    martingale_multiplier: float = 2.0
-    martingale_max_steps: int = 0  # 0/empty = unlimited
     kill_switch_file: str = "STOP"
     duplicate_window_seconds: int = 30
     # Endpoints are configurable because the unofficial protocol can move.
@@ -124,6 +124,9 @@ class Config:
             allow_real=_as_bool(get("IQ_ALLOW_REAL"), False),
             real_confirm=(get("IQ_REAL_CONFIRM") or "").strip(),
             asset=(get("IQ_ASSET") or "EURUSD").strip().upper(),
+            multi_asset=_as_bool(get("IQ_MULTI_ASSET"), False),
+            assets=[a.strip().upper() for a in (get("IQ_ASSETS") or "").split(",") if a.strip()],
+            min_payout=_as_float(get("IQ_MIN_PAYOUT"), 0.0),
             trade_type={"turbo": "blitz"}.get(
                 (get("IQ_TRADE_TYPE") or "binary").strip().lower(),
                 (get("IQ_TRADE_TYPE") or "binary").strip().lower()),
@@ -139,10 +142,7 @@ class Config:
             enable_margin=_as_bool(get("IQ_ENABLE_MARGIN"), False),
             smart_mode=_as_bool(get("IQ_SMART_MODE"), False),
             daily_profit_target=_as_float(get("IQ_DAILY_PROFIT_TARGET"), 0.0),
-            martingale=_as_bool(get("IQ_MARTINGALE"), False),
-            martingale_multiplier=_as_float(get("IQ_MARTINGALE_MULTIPLIER"), 2.0),
-            martingale_max_steps=_as_int(get("IQ_MARTINGALE_MAX_STEPS"), 0),
-            kill_switch_file=get("IQ_KILL_SWITCH_FILE") or "STOP",
+                                    kill_switch_file=get("IQ_KILL_SWITCH_FILE") or "STOP",
             duplicate_window_seconds=_as_int(get("IQ_DUPLICATE_WINDOW_SECONDS"), 30),
             login_url=get("IQ_LOGIN_URL") or cls.login_url,
             websocket_url=get("IQ_WEBSOCKET_URL") or cls.websocket_url,
@@ -179,15 +179,6 @@ class Config:
             )
         if self.daily_profit_target < 0:
             raise ConfigError("IQ_DAILY_PROFIT_TARGET must not be negative")
-        if self.martingale and self.martingale_multiplier < 1:
-            raise ConfigError(
-                "IQ_MARTINGALE_MULTIPLIER must be at least 1 (e.g. 2, 3, 4)"
-            )
-        if self.martingale_max_steps < 0:
-            raise ConfigError(
-                "IQ_MARTINGALE_MAX_STEPS must not be negative "
-                "(empty/0 = unlimited)"
-            )
         if self.duration_minutes <= 0:
             raise ConfigError("IQ_DURATION_MINUTES must be positive")
         if self.max_open_trades <= 0 or self.max_trades_per_day <= 0:

@@ -42,7 +42,7 @@ class AccountCardTests(unittest.TestCase):
         for needle in (
             "ACCOUNT DETAILS", "PRACTICE", "$9,990.58",
             "EURUSD (digital)", "Trade amount", "$1.00",
-            "Strategy", "Expiry", "Smart trade", "Martingale",
+            "Strategy", "Expiry", "Smart trade",
         ):
             self.assertIn(needle, out)
         # Strategy parameters are internal to the strategy: the

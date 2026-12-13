@@ -543,6 +543,7 @@ class Trader:
         self.config = config
         self.broker = broker
         self.asset = asset
+        self.assets = [asset]
         self.strategy = strategy or get_strategy(config.strategy)
         self.risk = risk or RiskManager(config)
         self.journal = journal or TradeJournal()
@@ -554,7 +555,6 @@ class Trader:
         self.now_fn = now_fn
         self.log = log_fn
         self.current_amount = config.amount
-        self.martingale_step = 0
 
     @property
     def open_count(self) -> int:
@@ -597,26 +597,6 @@ class Trader:
         for trade in finished:
             profit = trade.profit or 0.0
             self.risk.record_result(profit, now_ts=self.now_fn())
-            if self.config.martingale:
-                if profit < 0:
-                    self.martingale_step += 1
-                    if (self.config.martingale_max_steps
-                            and self.martingale_step
-                            > self.config.martingale_max_steps):
-                        self.martingale_step = 0
-                        self.current_amount = self.config.amount
-                    else:
-                        self.current_amount = round(
-                            self.current_amount
-                            * self.config.martingale_multiplier, 2)
-                        if self.config.smart_mode:
-                            # Smart max stake caps the multiplied stake
-                            # instead of blocking every later signal.
-                            self.current_amount = min(
-                                self.current_amount, self.config.max_stake)
-                elif profit > 0:
-                    self.martingale_step = 0
-                    self.current_amount = self.config.amount
             self.journal.append(
                 JournalEntry(
                     time=self.now_fn(),
@@ -652,17 +632,31 @@ class Trader:
         if stop:
             return f"stopped: {stop}"
 
-        timeframes = tuple(getattr(self.strategy, "timeframes", ()) or ())
-        if timeframes and hasattr(self.strategy, "signal_mtf"):
-            data = {tf: self.broker.get_candles(
-                        self.asset, tf, self.candle_count)
-                    for tf in timeframes}
-            signal = self.strategy.signal_mtf(data)
-        else:
-            candles = self.broker.get_candles(
-                self.asset, self.candle_size_seconds, self.candle_count
-            )
-            signal = self.strategy.signal(candles)
+        signal = None
+        candles = []
+        for asset in self.assets:
+            # Skip offline/closed or low-payout assets in multi mode.
+            if len(self.assets) > 1:
+                if not asset.is_open:
+                    continue
+                if self.config.min_payout and (
+                        asset.payout_percent is None
+                        or asset.payout_percent < self.config.min_payout):
+                    continue
+            self.asset = asset
+            timeframes = tuple(getattr(self.strategy, "timeframes", ()) or ())
+            if timeframes and hasattr(self.strategy, "signal_mtf"):
+                data = {tf: self.broker.get_candles(
+                            asset, tf, self.candle_count)
+                        for tf in timeframes}
+                candles = data.get(timeframes[0]) or []
+                signal = self.strategy.signal_mtf(data)
+            else:
+                candles = self.broker.get_candles(
+                    asset, self.candle_size_seconds, self.candle_count)
+                signal = self.strategy.signal(candles)
+            if signal is not None:
+                break
         if signal is None:
             return "no signal"
         try:
