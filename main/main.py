@@ -259,15 +259,25 @@ def cmd_auto(args: argparse.Namespace) -> int:
     try:
         catalog = broker.fetch_catalog()
         catalog.save()
-        if config.multi_asset:
-            # Real market only: never OTC. Resolve EURUSD -> EURUSD-OP.
-            wanted = config.assets or [config.asset]
-            assets = []
+        # IQ_ASSET: one asset, comma list, or empty = all real market.
+        # Real market only when list/empty; single OTC still allowed
+        # only if explicitly named alone.
+        wanted = [a.strip().upper() for a in config.asset.split(",")
+                  if a.strip()]
+        assets = []
+        if len(wanted) == 1 and "OTC" in wanted[0]:
+            assets = [catalog.require(wanted[0], config.trade_type)]
+        elif wanted:
             for symbol in wanted:
                 if "OTC" in symbol:
                     continue
-                found = (catalog.lookup(symbol, config.trade_type)
-                         or catalog.lookup(symbol + "-OP", config.trade_type))
+                lookup = getattr(catalog, "lookup", None)
+                if lookup is None:
+                    found = catalog.require(symbol, config.trade_type)
+                else:
+                    found = (lookup(symbol, config.trade_type)
+                             or lookup(symbol + "-OP",
+                                       config.trade_type))
                 if found is None or "OTC" in found.symbol:
                     continue
                 if not found.is_open:
@@ -277,25 +287,22 @@ def cmd_auto(args: argparse.Namespace) -> int:
                         or found.payout_percent < config.min_payout):
                     continue
                 assets.append(found)
-            if not assets and config.min_payout:
-                # No listed asset passes: scan whole catalog for real
-                # pairs at/above the minimum payout.
-                for found in catalog.by_mode(config.trade_type):
-                    if "OTC" in found.symbol or not found.is_open:
-                        continue
-                    if found.payout_percent is not None and \
-                            found.payout_percent >= config.min_payout:
-                        assets.append(found)
-            if not assets:
-                print("No active real-market asset matches multi-asset settings")
-                return 1
-            print("Multi-asset: " + ", ".join(
-                f"{a.symbol} {a.payout_percent}%" for a in assets))
-            trader = Trader(config, broker, assets[0])
-            trader.assets = assets
         else:
-            asset = catalog.require(config.asset, config.trade_type)
-            trader = Trader(config, broker, asset)
+            for found in catalog.by_mode(config.trade_type):
+                if "OTC" in found.symbol or not found.is_open:
+                    continue
+                if config.min_payout and (
+                        found.payout_percent is None
+                        or found.payout_percent < config.min_payout):
+                    continue
+                assets.append(found)
+        if not assets:
+            print("No active real-market asset matches settings")
+            return 1
+        print("Assets: " + ", ".join(
+            f"{a.symbol} {a.payout_percent}%" for a in assets[:20]))
+        trader = Trader(config, broker, assets[0])
+        trader.assets = assets
         trader.run(max_iterations=args.iterations)
         return 0
     finally:

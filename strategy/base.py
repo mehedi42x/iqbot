@@ -44,8 +44,11 @@ class Candle:
 
 @dataclass
 class Signal:
-    direction: str  # call | put
+    direction: str  # call | put | close
     reason: str
+    # Strategy is free/independent: it decides expiry itself.
+    # None = use strategy.expiry_minutes, else config default.
+    duration_minutes: int | None = None
 
 
 class Strategy(Protocol):
@@ -64,6 +67,8 @@ class Strategy(Protocol):
     # Optional multi-timeframe: e.g. timeframes = (60, 300, 900)
     # Strategy then gets signal_mtf({60: [...], 300: [...], ...}).
     timeframes: tuple[int, ...] = ()
+    # Strategy decides trade expiry (minutes); bot obeys.
+    expiry_minutes: int = 1
 
     def signal(self, candles: Sequence[Candle]) -> Optional[Signal]:
         """Return Signal(direction, reason) or None for no trade."""

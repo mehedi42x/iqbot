@@ -75,8 +75,6 @@ class Config:
     allow_real: bool = False
     real_confirm: str = ""
     asset: str = "EURUSD"
-    multi_asset: bool = False
-    assets: list = field(default_factory=list)
     min_payout: float = 0.0
     trade_type: str = "binary"
     strategy: str = "ema_rsi"
@@ -123,9 +121,7 @@ class Config:
             account_mode=(get("IQ_ACCOUNT_MODE") or "PRACTICE").strip().upper(),
             allow_real=_as_bool(get("IQ_ALLOW_REAL"), False),
             real_confirm=(get("IQ_REAL_CONFIRM") or "").strip(),
-            asset=(get("IQ_ASSET") or "EURUSD").strip().upper(),
-            multi_asset=_as_bool(get("IQ_MULTI_ASSET"), False),
-            assets=[a.strip().upper() for a in (get("IQ_ASSETS") or "").split(",") if a.strip()],
+            asset=(get("IQ_ASSET") if get("IQ_ASSET") is not None else "EURUSD").strip().upper(),
             min_payout=_as_float(get("IQ_MIN_PAYOUT"), 0.0),
             trade_type={"turbo": "blitz"}.get(
                 (get("IQ_TRADE_TYPE") or "binary").strip().lower(),

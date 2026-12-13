@@ -670,7 +670,7 @@ class Trader:
             active_id=self.asset.active_id,
             direction=direction,
             amount=self.current_amount,
-            duration_minutes=self.config.duration_minutes,
+            duration_minutes=(signal.duration_minutes or getattr(self.strategy, 'expiry_minutes', None) or self.config.duration_minutes),
             payout_percent=self.asset.payout_percent,
             asset_price=candles[-1].close if candles else None,
         )
