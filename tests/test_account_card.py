@@ -27,9 +27,8 @@ def full_card(**overrides):
         strategy_display="EMA + RSI", strategy_id="ema_rsi",
         asset="EURUSD",
         trade_type="digital", amount=1.0, duration_minutes=1,
-        max_stake=5.0, max_open_trades=1,
-        daily_loss_limit=10.0, max_trades_per_day=20,
-        cooldown_seconds=60, enable_margin=False,
+        max_open_trades=1, daily_loss_limit=10.0,
+        cooldown_seconds=60,
         kill_switch_active=False, width=64, color=False,
     )
     kwargs.update(overrides)

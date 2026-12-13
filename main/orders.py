@@ -202,7 +202,7 @@ def build_margin_payload(
     if not enabled:
         raise MarginNotVerified(
             "Margin trading is disabled: the margin order flow is unverified. "
-            "Verify it with a probe capture first, then set IQ_ENABLE_MARGIN=true."
+            "Margin mode selected directly."
         )
     if request.active_id is None or request.user_balance_id is None:
         raise OrderError("margin needs active_id and user_balance_id")

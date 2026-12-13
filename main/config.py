@@ -80,12 +80,9 @@ class Config:
     strategy: str = "ema_rsi"
     amount: float = 1.0
     duration_minutes: int = 1
-    max_stake: float = 5.0
     max_open_trades: int = 1
     daily_loss_limit: float = 10.0
-    max_trades_per_day: int = 20
     cooldown_seconds: int = 60
-    enable_margin: bool = False
     smart_mode: bool = False
     daily_profit_target: float = 0.0
     kill_switch_file: str = "STOP"
@@ -130,12 +127,9 @@ class Config:
             .replace("-", "_").replace(" ", "_"),
             amount=_as_float(get("IQ_AMOUNT"), 1.0),
             duration_minutes=_as_int(get("IQ_DURATION_MINUTES"), 1),
-            max_stake=_as_float(get("IQ_MAX_STAKE"), 5.0),
             max_open_trades=_as_int(get("IQ_MAX_OPEN_TRADES"), 1),
             daily_loss_limit=_as_float(get("IQ_DAILY_LOSS_LIMIT"), 10.0),
-            max_trades_per_day=_as_int(get("IQ_MAX_TRADES_PER_DAY"), 20),
             cooldown_seconds=_as_int(get("IQ_COOLDOWN_SECONDS"), 60),
-            enable_margin=_as_bool(get("IQ_ENABLE_MARGIN"), False),
             smart_mode=_as_bool(get("IQ_SMART_MODE"), False),
             daily_profit_target=_as_float(get("IQ_DAILY_PROFIT_TARGET"), 0.0),
                                     kill_switch_file=get("IQ_KILL_SWITCH_FILE") or "STOP",
@@ -167,17 +161,11 @@ class Config:
             )
         if self.amount <= 0:
             raise ConfigError("IQ_AMOUNT must be positive")
-        if self.max_stake <= 0:
-            raise ConfigError("IQ_MAX_STAKE must be positive")
-        if self.smart_mode and self.amount > self.max_stake:
-            raise ConfigError(
-                f"IQ_AMOUNT ({self.amount}) exceeds IQ_MAX_STAKE ({self.max_stake})"
-            )
         if self.daily_profit_target < 0:
             raise ConfigError("IQ_DAILY_PROFIT_TARGET must not be negative")
         if self.duration_minutes <= 0:
             raise ConfigError("IQ_DURATION_MINUTES must be positive")
-        if self.max_open_trades <= 0 or self.max_trades_per_day <= 0:
+        if self.max_open_trades <= 0:
             raise ConfigError("trade count limits must be positive")
         if self.daily_loss_limit < 0:
             raise ConfigError("IQ_DAILY_LOSS_LIMIT must not be negative")
@@ -193,11 +181,6 @@ class Config:
         (demo money) is allowed; Account type alone decides: PRACTICE or REAL.
         """
         self.validate()
-        if self.trade_type == "margin" and not self.enable_margin:
-            raise ConfigError(
-                "Margin trading is disabled (unverified flow). "
-                "Set IQ_ENABLE_MARGIN=true only after live verification."
-            )
 
     def require_credentials(self) -> None:
         if not self.email or not self.password:
@@ -219,12 +202,9 @@ class Config:
             "strategy": self.strategy,
             "amount": self.amount,
             "duration_minutes": self.duration_minutes,
-            "max_stake": self.max_stake,
             "max_open_trades": self.max_open_trades,
             "daily_loss_limit": self.daily_loss_limit,
-            "max_trades_per_day": self.max_trades_per_day,
             "cooldown_seconds": self.cooldown_seconds,
-            "enable_margin": self.enable_margin,
             "kill_switch_file": self.kill_switch_file,
             "login_url": self.login_url,
             "websocket_url": self.websocket_url,

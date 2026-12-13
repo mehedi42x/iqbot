@@ -77,14 +77,11 @@ def run_backtest(candles: list[Candle], strategy, payout_percent: float = 86.0,
         if candle_day != day:
             day, day_trades, day_profit = candle_day, 0, 0.0
         if config is not None and config.smart_mode:
-            if day_trades >= config.max_trades_per_day:
-                continue
             if day_profit <= -abs(config.daily_loss_limit):
                 continue
             if config.daily_profit_target and \
                     day_profit >= config.daily_profit_target:
                 continue
-            stake = min(stake, config.max_stake)
         entry = candles[i + 1].open or candles[i].close
         exit_price = candles[i + 1].close
         if exit_price == entry:

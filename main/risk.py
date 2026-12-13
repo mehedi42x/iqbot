@@ -53,18 +53,10 @@ class RiskManager:
             )
         if amount <= 0:
             raise RiskBlocked("amount must be positive")
-        if self.config.smart_mode and amount > self.config.max_stake:
-            raise RiskBlocked(
-                f"amount {amount} exceeds max stake {self.config.max_stake}"
-            )
         if open_trades >= self.config.max_open_trades:
             raise RiskBlocked(
                 f"already {open_trades} open trade(s), limit is "
                 f"{self.config.max_open_trades}"
-            )
-        if self.config.smart_mode and self.trades_today >= self.config.max_trades_per_day:
-            raise RiskBlocked(
-                f"max trades per day reached ({self.config.max_trades_per_day})"
             )
         if (
             self.config.smart_mode
@@ -124,8 +116,6 @@ class RiskManager:
         self._roll_day(now)
         if self.kill_switch_active():
             return "kill switch file present"
-        if self.config.smart_mode and self.trades_today >= self.config.max_trades_per_day:
-            return "max trades per day reached"
         if (
             self.config.smart_mode
             and self.config.daily_loss_limit > 0

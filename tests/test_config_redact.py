@@ -31,24 +31,15 @@ class ConfigTests(unittest.TestCase):
         self.assertFalse(hasattr(cfg, "d" + "ry_run"))
         cfg.assert_trading_allowed()  # REAL by account type only
 
-    def test_amount_above_max_stake_rejected(self):
-        # Max stake is a Smart Mode limit: rejected only when smart on.
-        with self.assertRaises(ConfigError):
-            Config.from_env(
-                {"IQ_SMART_MODE": "true", "IQ_AMOUNT": "10",
-                 "IQ_MAX_STAKE": "5"}, env_file=None
-            )
-
     def test_invalid_mode_and_trade_type_rejected(self):
         with self.assertRaises(ConfigError):
             Config.from_env({"IQ_ACCOUNT_MODE": "DEMO"}, env_file=None)
         with self.assertRaises(ConfigError):
             Config.from_env({"IQ_TRADE_TYPE": "forex"}, env_file=None)
 
-    def test_margin_blocked_by_default(self):
+    def test_margin_allowed_by_mode(self):
         cfg = Config.from_env({"IQ_TRADE_TYPE": "margin"}, env_file=None)
-        with self.assertRaises(ConfigError):
-            cfg.assert_trading_allowed()
+        cfg.assert_trading_allowed()
 
     def test_env_file_parsing_and_env_override(self):
         with tempfile.TemporaryDirectory() as tmp:

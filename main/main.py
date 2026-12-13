@@ -139,12 +139,9 @@ def _account_card(config: Config,
         trade_type=config.trade_type,
         amount=config.amount,
         duration_minutes=config.duration_minutes,
-        max_stake=config.max_stake,
         max_open_trades=config.max_open_trades,
         daily_loss_limit=config.daily_loss_limit,
-        max_trades_per_day=config.max_trades_per_day,
         cooldown_seconds=config.cooldown_seconds,
-        enable_margin=config.enable_margin,
         kill_switch_active=Path(config.kill_switch_file).exists(),
         smart_mode=config.smart_mode,
     )
@@ -371,7 +368,6 @@ def cmd_backtest(args: argparse.Namespace) -> int:
         print(f"  Max profit reached: ${result['max_profit']:+.2f}")
         print(f"  Max loss reached: ${result['max_loss']:+.2f}")
         print(f"  Max drawdown: ${result['max_drawdown']:.2f}")
-        print(f"  Max stake used: ${result['max_stake_used']:.2f}")
         print(design.paint(f"  PnL: ${result['profit']:+.2f}",
                            design.BOLD, color))
         return 0

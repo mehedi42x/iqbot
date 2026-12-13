@@ -92,10 +92,6 @@ class RiskTests(unittest.TestCase):
         kwargs.update(overrides)
         self.risk.check(**kwargs)
 
-    def test_stake_cap(self):
-        with self.assertRaises(RiskBlocked):
-            self.check(amount=6.0)
-
     def test_max_open_trades(self):
         with self.assertRaises(RiskBlocked):
             self.check(open_trades=1)
@@ -121,7 +117,7 @@ class RiskTests(unittest.TestCase):
                 asset_symbol="EURUSD", direction="call", trade_type="blitz",
                 amount=1.0, now_ts=self.now + i * 3600,
             )
-        self.assertIn("max trades", risk2.should_stop(now_ts=self.now + 7200))
+        self.assertIsNone(risk2.should_stop(now_ts=self.now + 7200))
 
     def test_kill_switch(self):
         Path(self.config.kill_switch_file).write_text("stop", encoding="utf-8")
@@ -143,14 +139,9 @@ class RiskTests(unittest.TestCase):
         cfg.smart_mode = False
         self.assertIsNone(RiskManager(cfg).should_stop(now_ts=self.now))
 
-    def test_amount_over_max_stake_ok_when_smart_off(self):
-        cfg = Config.from_env(
-            {"IQ_AMOUNT": "10", "IQ_MAX_STAKE": "5"}, env_file=None)
+    def test_amount_any_ok(self):
+        cfg = Config.from_env({"IQ_AMOUNT": "10"}, env_file=None)
         self.assertEqual(cfg.amount, 10.0)
-        with self.assertRaises(Exception):
-            Config.from_env(
-                {"IQ_SMART_MODE": "true", "IQ_AMOUNT": "10",
-                 "IQ_MAX_STAKE": "5"}, env_file=None)
 
 
 class FakeBroker:

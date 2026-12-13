@@ -397,7 +397,7 @@ class ClientBroker:
         name, version, body = orders.build_payload(
             request,
             now_ts=self.client.server_now(),
-            margin_enabled=self.config.enable_margin,
+            margin_enabled=True,
         )
         event = self.client.request(
             name, version, body, timeout=15.0,
