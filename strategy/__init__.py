@@ -8,6 +8,8 @@ from .base import Candle, Signal, Strategy
 from .bb_fade import BbFadeStrategy
 from .demo import DemoStrategy
 from .ema_minmax import EmaMinMaxStrategy
+from .trend_follow import TrendFollowStrategy
+from .trendline_touch import TrendlineTouchStrategy
 from .wick_reject import WickRejectStrategy
 from .ema_rsi import EmaRsiStrategy, ema, rsi
 
@@ -17,6 +19,8 @@ _REGISTRY = {
     EmaMinMaxStrategy.name: EmaMinMaxStrategy,
     BbFadeStrategy.name: BbFadeStrategy,
     WickRejectStrategy.name: WickRejectStrategy,
+    TrendFollowStrategy.name: TrendFollowStrategy,
+    TrendlineTouchStrategy.name: TrendlineTouchStrategy,
 }
 
 
@@ -45,7 +49,7 @@ def get_strategy(name: str) -> Strategy:
 
 __all__ = [
     "Candle", "Signal", "Strategy", "EmaRsiStrategy", "DemoStrategy",
-    "EmaMinMaxStrategy", "BbFadeStrategy", "WickRejectStrategy",
+    "EmaMinMaxStrategy", "BbFadeStrategy", "WickRejectStrategy", "TrendFollowStrategy", "TrendlineTouchStrategy",
     "ema", "rsi",
     "UnknownStrategyError", "available_strategies", "get_strategy",
 ]
