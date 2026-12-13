@@ -626,7 +626,7 @@ class Trader:
     def step(self) -> str:
         """One loop iteration. Returns a short status string."""
         self.collect_results()
-        if self.open_count:
+        if self.open_count and (not self.config.max_open_trades or self.open_count >= self.config.max_open_trades):
             return "waiting-result"
         stop = self.risk.should_stop(now_ts=self.now_fn())
         if stop:

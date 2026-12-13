@@ -53,7 +53,7 @@ class RiskManager:
             )
         if amount <= 0:
             raise RiskBlocked("amount must be positive")
-        if open_trades >= self.config.max_open_trades:
+        if self.config.max_open_trades and open_trades >= self.config.max_open_trades:
             raise RiskBlocked(
                 f"already {open_trades} open trade(s), limit is "
                 f"{self.config.max_open_trades}"

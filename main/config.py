@@ -80,7 +80,7 @@ class Config:
     strategy: str = "ema_rsi"
     amount: float = 1.0
     duration_minutes: int = 1
-    max_open_trades: int = 1
+    max_open_trades: int = 0  # 0/empty = unlimited
     daily_loss_limit: float = 10.0
     cooldown_seconds: int = 60
     smart_mode: bool = False
@@ -110,6 +110,10 @@ class Config:
         merged.update(dict(os.environ if environ is None else environ))
 
         def get(key: str) -> Optional[str]:
+            # Short keys (EMAIL) with old IQ_ prefix still accepted.
+            short = key[3:] if key.startswith("IQ_") else key
+            if short in merged:
+                return merged.get(short)
             return merged.get(key)
 
         cfg = cls(
@@ -127,7 +131,7 @@ class Config:
             .replace("-", "_").replace(" ", "_"),
             amount=_as_float(get("IQ_AMOUNT"), 1.0),
             duration_minutes=_as_int(get("IQ_DURATION_MINUTES"), 1),
-            max_open_trades=_as_int(get("IQ_MAX_OPEN_TRADES"), 1),
+            max_open_trades=_as_int(get("IQ_MAX_OPEN_TRADES"), 0),
             daily_loss_limit=_as_float(get("IQ_DAILY_LOSS_LIMIT"), 10.0),
             cooldown_seconds=_as_int(get("IQ_COOLDOWN_SECONDS"), 60),
             smart_mode=_as_bool(get("IQ_SMART_MODE"), False),
@@ -165,8 +169,8 @@ class Config:
             raise ConfigError("IQ_DAILY_PROFIT_TARGET must not be negative")
         if self.duration_minutes <= 0:
             raise ConfigError("IQ_DURATION_MINUTES must be positive")
-        if self.max_open_trades <= 0:
-            raise ConfigError("trade count limits must be positive")
+        if self.max_open_trades < 0:
+            raise ConfigError("MAX_OPEN_TRADES must not be negative")
         if self.daily_loss_limit < 0:
             raise ConfigError("IQ_DAILY_LOSS_LIMIT must not be negative")
 

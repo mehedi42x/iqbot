@@ -193,8 +193,8 @@ def prompt_credentials() -> None:
         if "=" in line and not line.strip().startswith("#"):
             k, v = line.split("=", 1)
             values[k.strip()] = v.strip()
-    email = values.get("IQ_EMAIL", "")
-    password = values.get("IQ_PASSWORD", "")
+    email = values.get("EMAIL", "")
+    password = values.get("PASSWORD", "")
     if email and email != "you@example.com" and password \
             and password != "your-password":
         return
@@ -206,10 +206,10 @@ def prompt_credentials() -> None:
         password = getpass.getpass("  Password: ")
     lines = []
     for line in text.splitlines():
-        if line.startswith("IQ_EMAIL="):
-            line = f"IQ_EMAIL={email}"
-        elif line.startswith("IQ_PASSWORD="):
-            line = f"IQ_PASSWORD={password}"
+        if line.startswith("EMAIL="):
+            line = f"EMAIL={email}"
+        elif line.startswith("PASSWORD="):
+            line = f"PASSWORD={password}"
         lines.append(line)
     ENV_FILE.write_text("\n".join(lines) + "\n", encoding="utf-8")
     try:

@@ -72,7 +72,7 @@ def load_account_details(config: Config) -> AccountSnapshot:
     """
     if not config.email or not config.password:
         return AccountSnapshot(
-            error="credentials not set in .env (IQ_EMAIL/IQ_PASSWORD)")
+            error="credentials not set in .env (EMAIL/PASSWORD)")
     client = IQClient(config)
     connected = False
     try:
@@ -161,7 +161,7 @@ def cmd_doctor(args: argparse.Namespace) -> int:
     except ConfigError as exc:
         print(f"trading guards: BLOCKED - {exc}")
     if not config.email or not config.password:
-        print("credentials: not set yet (put IQ_EMAIL/IQ_PASSWORD in local .env)")
+        print("credentials: not set yet (put EMAIL/PASSWORD in local .env)")
     else:
         print("credentials: set (values never shown)")
     print("note: protocol shapes are UNVERIFIED until a live probe run.")
